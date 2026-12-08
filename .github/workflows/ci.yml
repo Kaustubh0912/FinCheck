@@ -41,8 +41,21 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run unit & integration tests
-        run: npm test
+      - name: Run server tests with coverage
+        run: npm run test:coverage -w server
+
+      - name: Run client tests with coverage
+        run: npm run test:coverage -w client -- --maxWorkers=1
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.3.3
+        with:
+          name: coverage-reports
+          path: |
+            server/coverage
+            client/coverage
+          retention-days: 7
 
       - name: Build production bundle
         run: npm run build
