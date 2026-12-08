@@ -6,11 +6,12 @@ import { Icon } from "../lib/icons";
 import { parseSmartRange, rangeLabel } from "../lib/date";
 import { useTheme } from "../lib/theme";
 import { useInstallPrompt } from "../lib/useInstall";
-import { currencySymbol } from "../lib/format";
 import { CategorySheet } from "../components/CategorySheet";
-import { SmartRangeInput } from "../components/SmartRangeInput";
 import { PasswordSheet } from "../components/PasswordSheet";
-import { CharCount } from "../components/CharCount";
+import { ProfileSection } from "../components/settings/ProfileSection";
+import { CategorySection } from "../components/settings/CategorySection";
+import { ReportSection } from "../components/settings/ReportSection";
+import { InstallSection } from "../components/settings/InstallSection";
 import type { Category, CategoryKind } from "../lib/types";
 import { useDelayedPending } from "../lib/useDelayedPending";
 
@@ -36,7 +37,10 @@ export function Settings() {
     }
     const t1 = setTimeout(() => setReportProgressStep(1), 2000);
     const t2 = setTimeout(() => setReportProgressStep(2), 4000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [reporting]);
 
   const [catSheet, setCatSheet] = useState(false);
@@ -107,7 +111,6 @@ export function Settings() {
         newPassword,
       });
       setPasswordMsg("Password changed successfully");
-      // Clear the password fields and close sheet
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
@@ -157,12 +160,10 @@ export function Settings() {
     setCatSheet(true);
   };
 
-  const catChip = (c: Category) => (
-    <button key={c.id} className="chip" onClick={() => { setEditingCat(c); setCatSheet(true); }}>
-      <Icon name={c.icon} /> {c.name}
-      <Icon name="edit" className="chip-edit" />
-    </button>
-  );
+  const openEditCat = (category: Category) => {
+    setEditingCat(category);
+    setCatSheet(true);
+  };
 
   return (
     <div className="page settings">
@@ -171,127 +172,75 @@ export function Settings() {
       </header>
 
       <div className="settings-cards">
-      <section className="card">
-        <h2 className="card-title">Profile</h2>
-        <div className="field">
-          <div className="field-header">
-            <label className="field-label" htmlFor="settings-name">Name</label>
-            <CharCount current={name.length} max={80} />
-          </div>
-          <input id="settings-name" name="name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="settings-email">Email</label>
-          <input id="settings-email" name="email" className="input" value={user?.email ?? ""} disabled />
-        </div>
-        <div className="field">
-          <label className="field-label" htmlFor="settings-budget">Monthly budget</label>
-          <div className="amount-field small">
-            <span className="amount-symbol">{currencySymbol(user?.currency)}</span>
-            <input
-              id="settings-budget"
-              name="monthlyBudget"
-              type="number"
-              inputMode="decimal"
-              placeholder="0"
-              value={budgetInput}
-              onChange={(e) => setBudgetInput(e.target.value)}
-              style={{ fontSize: "1.25rem" }}
-              aria-describedby="settings-budget-hint"
-            />
-          </div>
-          <p id="settings-budget-hint" className="date-hint">Your total spending limit for the month.</p>
-        </div>
-        <button className="btn btn-primary" onClick={() => saveProfile()} disabled={savingProfile || !name.trim()}>
-          {delayedSavingProfile ? "Saving…" : "Save profile"}
-        </button>
-        {profileMsg && (
-          <p className={profileMsg === "Saved" ? "form-success" : "form-error"}>
-            {profileMsg}
-          </p>
-        )}
-      </section>
+        <ProfileSection
+          name={name}
+          onNameChange={setName}
+          email={user?.email ?? ""}
+          currency={user?.currency}
+          budgetInput={budgetInput}
+          onBudgetInputChange={setBudgetInput}
+          savingProfile={savingProfile}
+          delayedSavingProfile={delayedSavingProfile}
+          profileMsg={profileMsg}
+          onSaveProfile={() => saveProfile()}
+        />
 
-      <section className="card">
-        <h2 className="card-title">Security</h2>
-        <div className="field">
-          <p className="muted" style={{ fontSize: "0.88rem" }}>
-            Keep your account secure by maintaining a strong password.
-          </p>
-          <div>
-            <button className="btn btn-ghost" onClick={() => setPasswordSheetOpen(true)}>
-              <Icon name="lock" /> Change password
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section className="card">
-        <h2 className="card-title">Appearance</h2>
-        <div className="theme-toggle">
-          <button className={theme === "light" ? "active" : ""} onClick={() => setTheme("light")}>
-            <Icon name="sun" /> Light
-          </button>
-          <button className={theme === "dark" ? "active" : ""} onClick={() => setTheme("dark")}>
-            <Icon name="moon" /> Dark
-          </button>
-        </div>
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Expense categories</h2>
-          <button className="btn btn-pill sm" onClick={() => openNewCat("expense")}>
-            <Icon name="plus" /> New
-          </button>
-        </div>
-        <div className="chip-grid">{expense.map(catChip)}</div>
-      </section>
-
-      <section className="card">
-        <div className="card-head">
-          <h2 className="card-title">Income categories</h2>
-          <button className="btn btn-pill sm" onClick={() => openNewCat("income")}>
-            <Icon name="plus" /> New
-          </button>
-        </div>
-        <div className="chip-grid">{income.map(catChip)}</div>
-      </section>
-
-      {!installed && (
         <section className="card">
-          <h2 className="card-title">Install app</h2>
-          {isAndroid ? (
-            <button className="btn btn-primary" onClick={install}>
-              <Icon name="download" /> Download Android App
-            </button>
-          ) : canInstall ? (
-            <button className="btn btn-primary" onClick={install}>
-              <Icon name="download" /> Install FinCheck
-            </button>
-          ) : isIOS ? (
-            <p className="muted">
-              In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong> to install FinCheck.
+          <h2 className="card-title">Security</h2>
+          <div className="field">
+            <p className="muted" style={{ fontSize: "0.88rem" }}>
+              Keep your account secure by maintaining a strong password.
             </p>
-          ) : (
-            <p className="muted">
-              Open your browser menu and choose <strong>Install app</strong> / <strong>Add to Home Screen</strong>.
-            </p>
-          )}
+            <div>
+              <button className="btn btn-ghost" onClick={() => setPasswordSheetOpen(true)}>
+                <Icon name="lock" /> Change password
+              </button>
+            </div>
+          </div>
         </section>
-      )}
 
-      <section className="card">
-        <h2 className="card-title">Report</h2>
-        <SmartRangeInput value={reportRangeText} onChange={setReportRangeText} />
-        <button className="btn btn-ghost" onClick={downloadReport} disabled={reporting}>
-          <Icon name="download" /> {
-            reporting
-              ? (reportProgressStep === 0 ? "Fetching data…" : reportProgressStep === 1 ? "Generating report…" : "Almost there…")
-              : "Download PDF report"
-          }
-        </button>
-      </section>
+        <section className="card">
+          <h2 className="card-title">Appearance</h2>
+          <div className="theme-toggle">
+            <button className={theme === "light" ? "active" : ""} onClick={() => setTheme("light")}>
+              <Icon name="sun" /> Light
+            </button>
+            <button className={theme === "dark" ? "active" : ""} onClick={() => setTheme("dark")}>
+              <Icon name="moon" /> Dark
+            </button>
+          </div>
+        </section>
+
+        <CategorySection
+          title="Expense categories"
+          categories={expense}
+          onAdd={() => openNewCat("expense")}
+          onEdit={openEditCat}
+        />
+
+        <CategorySection
+          title="Income categories"
+          categories={income}
+          onAdd={() => openNewCat("income")}
+          onEdit={openEditCat}
+        />
+
+        {!installed && (
+          <InstallSection
+            isAndroid={isAndroid}
+            canInstall={canInstall}
+            isIOS={isIOS}
+            onInstall={install}
+          />
+        )}
+
+        <ReportSection
+          rangeText={reportRangeText}
+          onRangeChange={setReportRangeText}
+          reporting={reporting}
+          progressStep={reportProgressStep}
+          onDownload={downloadReport}
+        />
       </div>
 
       <button className="btn btn-ghost-danger full" onClick={logout}>
