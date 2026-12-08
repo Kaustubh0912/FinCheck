@@ -29,7 +29,15 @@ async function assertOwnership(
 transactionsRouter.get("/", async (req: AuthedRequest, res, next) => {
   try {
     const { from, to, accountId, type, categoryId, q, amountMin, amountMax, limit, skip } = req.query as Record<string, string>;
-    const where: Record<string, any> = { userId: req.userId };
+    const where: {
+      userId?: string;
+      type?: string;
+      categoryId?: string;
+      $or?: Array<{ fromAccountId: string } | { toAccountId: string }>;
+      note?: { $regex: string; $options: string };
+      amount?: { $gte?: number; $lte?: number };
+      date?: { $gte?: Date; $lte?: Date };
+    } = { userId: req.userId };
     if (type && ["income", "expense", "transfer", "saving", "reimbursement"].includes(type)) where.type = type;
     if (categoryId) {
       if (!mongoose.Types.ObjectId.isValid(categoryId)) {

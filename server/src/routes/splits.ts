@@ -10,7 +10,11 @@ splitsRouter.use(requireAuth);
 
 splitsRouter.get("/", async (req: AuthedRequest, res, next) => {
   try {
-    const query: Record<string, any> = { userId: req.userId };
+    const query: {
+      userId?: string;
+      settled?: boolean;
+      createdAt?: { $gte?: Date; $lte?: Date };
+    } = { userId: req.userId };
     if (req.query.settled === "true") query.settled = true;
     if (req.query.settled === "false") query.settled = false;
     if (req.query.from || req.query.to) {

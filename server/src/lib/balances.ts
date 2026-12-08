@@ -21,8 +21,16 @@ export async function hasSufficientBalance(
 ): Promise<boolean> {
   const accountObjectId = new mongoose.Types.ObjectId(accountId);
 
-  const inflowMatch: Record<string, any> = { toAccountId: accountObjectId, type: { $in: ["income", "transfer", "saving", "reimbursement"] } };
-  const outflowMatch: Record<string, any> = { fromAccountId: accountObjectId, type: { $in: ["expense", "transfer", "saving"] } };
+  const inflowMatch: {
+    toAccountId: mongoose.Types.ObjectId;
+    type: { $in: string[] };
+    _id?: { $ne: mongoose.Types.ObjectId };
+  } = { toAccountId: accountObjectId, type: { $in: ["income", "transfer", "saving", "reimbursement"] } };
+  const outflowMatch: {
+    fromAccountId: mongoose.Types.ObjectId;
+    type: { $in: string[] };
+    _id?: { $ne: mongoose.Types.ObjectId };
+  } = { fromAccountId: accountObjectId, type: { $in: ["expense", "transfer", "saving"] } };
 
   if (excludeTransactionId) {
     const excludeId = new mongoose.Types.ObjectId(excludeTransactionId);
