@@ -38,12 +38,12 @@ class WidgetConfigActivity : ComponentActivity() {
         )
 
         setContent {
-            FinCheckTheme {
+            FinCheckTheme(dynamicColor = false) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    WidgetConfigScreen(onComplete = { finishSetup() })
+                    WidgetActivityScreen(onComplete = { finishSetup() })
                 }
             }
         }
