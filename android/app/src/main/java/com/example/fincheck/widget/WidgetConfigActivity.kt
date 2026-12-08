@@ -159,10 +159,7 @@ class WidgetConfigActivity : ComponentActivity() {
         }
         
         // Notify the widget to update
-        val updateIntent = Intent(this, FinCheckWidget::class.java)
-        updateIntent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-        updateIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
-        sendBroadcast(updateIntent)
+        FinCheckWidget.sendUpdateBroadcast(this, intArrayOf(appWidgetId))
         
         setResult(Activity.RESULT_OK, resultValue)
         finish()
