@@ -3,6 +3,8 @@ import { Sheet } from "./Sheet";
 import { SmartDateInput } from "./SmartDateInput";
 import { Icon } from "../lib/icons";
 import { useTransactionForm } from "./transaction-form/useTransactionForm";
+import { AccountPicker } from "./transaction-form/AccountPicker";
+import { SplitOptionsSection } from "./transaction-form/SplitOptionsSection";
 import { useAuth } from "../auth/AuthContext";
 import { currencySymbol } from "../lib/format";
 import { resolveThemeColor } from "../lib/colors";
@@ -63,7 +65,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
   } = useTransactionForm({ open, onClose, editing });
   const accentClass = `accent-${type}`;
 
-  /* ── Main form ── */
   return (
     <>
       <Sheet
@@ -90,16 +91,14 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
       >
         <form id={formId} className="transaction-form" onSubmit={submit}>
           {error && <p className="field-hint txn-error" role="alert">{error}</p>}
-          {/* Type selector */}
+
           <div className={`txn-type-bar ${accentClass}`}>
             {TYPES.map((t) => (
               <button
                 type="button"
                 key={t.key}
                 className={`txn-type-btn ${type === t.key ? "active" : ""}`}
-                onClick={() => {
-                  changeType(t.key);
-                }}
+                onClick={() => changeType(t.key)}
               >
                 <Icon name={t.icon} />
                 <span>{t.label}</span>
@@ -107,7 +106,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
             ))}
           </div>
 
-          {/* Amount input */}
           <div className="txn-amount-block">
             <span className="txn-amount-currency">{symbol}</span>
             <input
@@ -123,70 +121,20 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
             />
           </div>
 
-          {/* Transaction fields */}
           <div className="txn-fields">
-            {/* Split options */}
             {type === "split" && (
-              <div className="txn-section">
-                <div className="txn-split-toggle">
-                  <button
-                    type="button"
-                    className={splitMode === "equal" ? "active" : ""}
-                    onClick={() => setSplitMode("equal")}
-                  >
-                    <Icon name="equals" /> Equal
-                  </button>
-                  <button
-                    type="button"
-                    className={splitMode === "unequal" ? "active" : ""}
-                    onClick={() => setSplitMode("unequal")}
-                  >
-                    <Icon name="sliders" /> Unequal
-                  </button>
-                </div>
-
-                {splitMode === "equal" ? (
-                  <div className="txn-stepper-field">
-                    <label className="field-label">Number of people (including you)</label>
-                    <div className="txn-stepper">
-                      <button
-                        type="button"
-                        className="txn-stepper-btn"
-                        onClick={() => setNumPeople((n) => Math.max(2, n - 1))}
-                        disabled={numPeople <= 2}
-                      >
-                        <Icon name="minus" />
-                      </button>
-                      <span className="txn-stepper-count">{numPeople}</span>
-                      <button type="button" className="txn-stepper-btn" onClick={() => setNumPeople((n) => n + 1)}>
-                        <Icon name="plus" />
-                      </button>
-                    </div>
-                    {amount && Number(amount) > 0 && (
-                      <div className="txn-share-badge">
-                        Your share: {symbol}{(Number(amount) / numPeople).toFixed(2)}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="txn-my-share">
-                    <label className="field-label">My share</label>
-                    <div className="txn-share-input-row">
-                      <span className="txn-share-symbol">{symbol}</span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder="0"
-                        value={myShare}
-                        onChange={(e) => changeMyShare(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
+              <SplitOptionsSection
+                splitMode={splitMode}
+                onSplitModeChange={setSplitMode}
+                numPeople={numPeople}
+                onNumPeopleChange={setNumPeople}
+                amount={amount}
+                myShare={myShare}
+                onMyShareChange={changeMyShare}
+                symbol={symbol}
+              />
             )}
 
-            {/* Account picker(s) */}
             {liveAccounts.length === 0 ? (
               <p className="txn-empty-hint">Add an account first (Accounts tab) so transactions have somewhere to go.</p>
             ) : (
@@ -227,10 +175,8 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
             )}
           </div>
 
-          {/* Date */}
           <SmartDateInput value={date} onChange={setDate} />
 
-          {/* Note */}
           <div className="field">
             <div className="field-header">
               <label className="field-label" htmlFor="transaction-note">Note</label>
@@ -247,7 +193,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
             />
           </div>
 
-          {/* Exclude from budget toggle */}
           {(type === "expense" || type === "saving" || type === "split") && (
             <label className="txn-toggle">
               <div className="txn-toggle-text">
@@ -265,36 +210,5 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
       </Sheet>
       {savedMessage && <div className="txn-toast" role="status">{savedMessage}</div>}
     </>
-  );
-}
-
-function AccountPicker({
-  label,
-  accounts,
-  value,
-  onChange,
-}: {
-  label: string;
-  accounts: { id: string; name: string; icon: string; color: string }[];
-  value: string;
-  onChange: (id: string) => void;
-}) {
-  return (
-    <div className="field">
-      <label className="field-label">{label}</label>
-      <div className="txn-chip-scroll">
-        {accounts.map((a) => (
-          <button
-            type="button"
-            key={a.id}
-            className={`chip ${value === a.id ? "chip-active" : ""}`}
-            style={value === a.id ? { borderColor: resolveThemeColor(a.color), color: resolveThemeColor(a.color) } : undefined}
-            onClick={() => onChange(a.id)}
-          >
-            <Icon name={a.icon} /> {a.name}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
