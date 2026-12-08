@@ -352,9 +352,9 @@ private fun WidgetPreviewCard() {
                     color = tileBg
                 ) {
                     Text(
-                        text = "Live sync",
+                        text = "Connect to sync",
                         fontSize = 11.sp,
-                        color = limitTint,
+                        color = labelTint,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
@@ -403,15 +403,7 @@ private fun WidgetPreviewCard() {
                         .height(6.dp)
                         .clip(RoundedCornerShape(999.dp))
                         .background(tileBg)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(0.35f)
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(limitTint)
-                    )
-                }
+                )
                 Text(
                     text = "Updates every 15 min · Tap widget to refresh anytime",
                     fontSize = 11.sp,
