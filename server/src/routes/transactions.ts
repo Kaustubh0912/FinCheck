@@ -1,77 +1,27 @@
 import { Router } from "express";
 import mongoose from "mongoose";
-import { Transaction, Account, Category, Split } from "../db";
+import { Transaction, Split } from "../db";
 import { requireAuth, type AuthedRequest } from "../auth/middleware";
 import { transactionSchema, transactionUpdateSchema, toMinor } from "../lib/validate";
 import { hasSufficientBalance } from "../lib/balances";
+import {
+  assertTransactionOwnership,
+  buildTransactionQuery,
+  findPopulatedTransaction,
+} from "../lib/transactions";
+import { handleSessionRouteError } from "../lib/route-errors";
 
 export const transactionsRouter = Router();
 transactionsRouter.use(requireAuth);
 
-/** Verify that every referenced account/category belongs to the requesting user. */
-async function assertOwnership(
-  userId: string,
-  ids: { fromAccountId?: string | null; toAccountId?: string | null; categoryId?: string | null },
-  session?: mongoose.ClientSession
-): Promise<string | null> {
-  const accountIds = [ids.fromAccountId, ids.toAccountId].filter(Boolean) as string[];
-  if (accountIds.length) {
-    const count = await Account.countDocuments({ userId, _id: { $in: accountIds } }).session(session || null);
-    if (count !== new Set(accountIds).size) return "Unknown account.";
-  }
-  if (ids.categoryId) {
-    const cat = await Category.findOne({ userId, _id: ids.categoryId }).session(session || null);
-    if (!cat) return "Unknown category.";
-  }
-  return null;
-}
-
 transactionsRouter.get("/", async (req: AuthedRequest, res, next) => {
   try {
-    const { from, to, accountId, type, categoryId, q, amountMin, amountMax, limit, skip } = req.query as Record<string, string>;
-    const where: Record<string, any> = { userId: req.userId };
-    if (type && ["income", "expense", "transfer", "saving", "reimbursement"].includes(type)) where.type = type;
-    if (categoryId) {
-      if (!mongoose.Types.ObjectId.isValid(categoryId)) {
-        return res.status(400).json({ error: "Invalid category ID" });
-      }
-      where.categoryId = categoryId;
+    const built = buildTransactionQuery(req.userId, req.query as Record<string, string>);
+    if ("error" in built && built.error) {
+      return res.status(400).json({ error: built.error });
     }
-    if (accountId) {
-      if (!mongoose.Types.ObjectId.isValid(accountId)) {
-        return res.status(400).json({ error: "Invalid account ID" });
-      }
-      where.$or = [{ fromAccountId: accountId }, { toAccountId: accountId }];
-    }
-    if (q && typeof q === "string" && q.trim()) {
-      const sanitized = q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      where.note = { $regex: sanitized, $options: "i" };
-    }
-    if (amountMin !== undefined || amountMax !== undefined) {
-      where.amount = {};
-      if (amountMin !== undefined && amountMin !== "" && !isNaN(Number(amountMin))) {
-        where.amount.$gte = Number(amountMin);
-      }
-      if (amountMax !== undefined && amountMax !== "" && !isNaN(Number(amountMax))) {
-        where.amount.$lte = Number(amountMax);
-      }
-      if (Object.keys(where.amount).length === 0) {
-        delete where.amount;
-      }
-    }
-    if (from || to) {
-      where.date = {};
-      if (from) {
-        if (isNaN(Date.parse(from))) return res.status(400).json({ error: "Invalid from date" });
-        where.date.$gte = new Date(from);
-      }
-      if (to) {
-        if (isNaN(Date.parse(to))) return res.status(400).json({ error: "Invalid to date" });
-        where.date.$lte = new Date(to);
-      }
-    }
-    const take = limit ? Math.min(Number(limit), 1000) : 1000;
-    const skipCount = skip ? Number(skip) : 0;
+    const { where, take, skipCount } = built as Exclude<typeof built, { error: string }>;
+
     const [total, transactions] = await Promise.all([
       Transaction.countDocuments(where),
       Transaction.find(where)
@@ -111,11 +61,11 @@ transactionsRouter.post("/", async (req: AuthedRequest, res, next) => {
 
     try {
       await session.withTransaction(async () => {
-        const ownErr = await assertOwnership(req.userId!, d, session);
+        const ownErr = await assertTransactionOwnership(req.userId!, d, session);
         if (ownErr) {
           throw new Error(`400:${ownErr}`);
         }
-        
+
         if (requiresFrom && fromAccountId) {
           const ok = await hasSufficientBalance(fromAccountId, toMinor(d.amount), session);
           if (!ok) {
@@ -123,36 +73,33 @@ transactionsRouter.post("/", async (req: AuthedRequest, res, next) => {
           }
         }
 
-        const created = await Transaction.create([{
-          userId: req.userId,
-          type: d.type,
-          amount: toMinor(d.amount),
-          date: d.date ?? new Date(),
-          note: d.note ?? "",
-          fromAccountId,
-          toAccountId,
-          categoryId,
-          excludeFromBudget: d.excludeFromBudget ?? false,
-        }], { session });
-        
+        const created = await Transaction.create(
+          [
+            {
+              userId: req.userId,
+              type: d.type,
+              amount: toMinor(d.amount),
+              date: d.date ?? new Date(),
+              note: d.note ?? "",
+              fromAccountId,
+              toAccountId,
+              categoryId,
+              excludeFromBudget: d.excludeFromBudget ?? false,
+            },
+          ],
+          { session }
+        );
+
         transaction = created[0];
       });
     } finally {
       await session.endSession();
     }
 
-    const populated = await Transaction.findById(transaction!._id)
-      .populate("fromAccount", "id name icon color")
-      .populate("toAccount", "id name icon color")
-      .populate("category", "id name icon color kind");
-
+    const populated = await findPopulatedTransaction(transaction!._id);
     res.status(201).json(populated);
   } catch (err: unknown) {
-    if ((err as Error).message?.startsWith("400:")) {
-      res.status(400).json({ error: (err as Error).message.substring(4) });
-    } else {
-      next(err);
-    }
+    handleSessionRouteError(err, res, next);
   }
 });
 
@@ -180,7 +127,7 @@ transactionsRouter.patch("/:id", async (req: AuthedRequest, res, next) => {
 
         const newType = d.type ?? owned.type;
         const newAmount = d.amount !== undefined ? toMinor(d.amount) : owned.amount;
-        
+
         const requiresFrom = ["expense", "transfer", "saving"].includes(newType);
         const requiresTo = ["income", "transfer", "saving", "reimbursement"].includes(newType);
 
@@ -205,7 +152,11 @@ transactionsRouter.patch("/:id", async (req: AuthedRequest, res, next) => {
           categoryId = null;
         }
 
-        const ownErr = await assertOwnership(req.userId!, { fromAccountId, toAccountId, categoryId }, session);
+        const ownErr = await assertTransactionOwnership(
+          req.userId!,
+          { fromAccountId, toAccountId, categoryId },
+          session
+        );
         if (ownErr) {
           throw new Error(`400:${ownErr}`);
         }
@@ -233,20 +184,10 @@ transactionsRouter.patch("/:id", async (req: AuthedRequest, res, next) => {
       await session.endSession();
     }
 
-    const populated = await Transaction.findById(transaction!._id)
-      .populate("fromAccount", "id name icon color")
-      .populate("toAccount", "id name icon color")
-      .populate("category", "id name icon color kind");
-
+    const populated = await findPopulatedTransaction(transaction!._id);
     res.json(populated);
   } catch (err: unknown) {
-    if ((err as Error).message?.startsWith("400:")) {
-      res.status(400).json({ error: (err as Error).message.substring(4) });
-    } else if ((err as Error).message?.startsWith("404:")) {
-      res.status(404).json({ error: (err as Error).message.substring(4) });
-    } else {
-      next(err);
-    }
+    handleSessionRouteError(err, res, next);
   }
 });
 
@@ -273,10 +214,6 @@ transactionsRouter.delete("/:id", async (req: AuthedRequest, res, next) => {
 
     res.status(204).end();
   } catch (err: unknown) {
-    if ((err as Error).message?.startsWith("404:")) {
-      res.status(404).json({ error: (err as Error).message.substring(4) });
-    } else {
-      next(err);
-    }
+    handleSessionRouteError(err, res, next);
   }
 });

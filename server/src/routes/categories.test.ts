@@ -87,7 +87,7 @@ describe('Categories routes', () => {
       .get('/api/transactions')
       .set(authHeader(user.id));
     expect(txnsRes.status).toBe(200);
-    const txn = txnsRes.body.find((t: any) => t.id === txnRes.body.id);
+    const txn = txnsRes.body.find((t: { id: string }) => t.id === txnRes.body.id);
     expect(txn?.categoryId).toBeFalsy();
   });
 });

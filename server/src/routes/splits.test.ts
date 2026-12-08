@@ -115,3 +115,52 @@ describe('Splits routes', () => {
     expect(repay3.body.error).toContain('already fully settled');
   });
 });
+
+
+describe('Splits filtering and error cases', () => {
+  it('GET /api/splits filters by settled status and date range', async () => {
+    const user = await createTestUser('splitfilter@test.com', 'Split Filter');
+    const acc = await createTestAccount(user.id);
+
+    await request(testApp)
+      .post('/api/splits')
+      .set(authHeader(user.id))
+      .send({ totalAmount: 50, myShare: 50, fromAccountId: acc.id, note: 'Settled' });
+
+    await request(testApp)
+      .post('/api/splits')
+      .set(authHeader(user.id))
+      .send({ totalAmount: 80, myShare: 40, fromAccountId: acc.id, note: 'Open' });
+
+    const settledRes = await request(testApp)
+      .get('/api/splits?settled=true&from=2020-01-01T00:00:00.000Z&to=2030-01-01T00:00:00.000Z')
+      .set(authHeader(user.id));
+    expect(settledRes.status).toBe(200);
+    expect(settledRes.body).toHaveLength(1);
+    expect(settledRes.body[0].splitNote).toBe('Settled');
+
+    const openRes = await request(testApp)
+      .get('/api/splits?settled=false')
+      .set(authHeader(user.id));
+    expect(openRes.status).toBe(200);
+    expect(openRes.body).toHaveLength(1);
+    expect(openRes.body[0].splitNote).toBe('Open');
+  });
+
+  it('POST /api/splits/:id/repay returns 400 for invalid ID and 404 for missing split', async () => {
+    const user = await createTestUser('spliterr@test.com', 'Split Err');
+    const acc = await createTestAccount(user.id);
+
+    const badRes = await request(testApp)
+      .post('/api/splits/invalid-id/repay')
+      .set(authHeader(user.id))
+      .send({ amount: 10, toAccountId: acc.id });
+    expect(badRes.status).toBe(400);
+
+    const missingRes = await request(testApp)
+      .post('/api/splits/507f1f77bcf86cd799439011/repay')
+      .set(authHeader(user.id))
+      .send({ amount: 10, toAccountId: acc.id });
+    expect(missingRes.status).toBe(404);
+  });
+});

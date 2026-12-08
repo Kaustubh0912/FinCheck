@@ -153,6 +153,79 @@ describe('Transactions routes', () => {
     const getRes = await request(testApp)
       .get('/api/transactions')
       .set(authHeader(user.id));
-    expect(getRes.body.find((t: any) => t.id === txnId)).toBeUndefined();
+    expect(getRes.body.find((t: { id: string }) => t.id === txnId)).toBeUndefined();
+  });
+});
+
+
+describe('Transactions query filters and error handling', () => {
+  it('GET /api/transactions filters by type, categoryId, accountId, and date range', async () => {
+    const user = await createTestUser('txnfilters@test.com', 'Filter User');
+    const acc = await createTestAccount(user.id, { name: 'Checking', balance: 50000 });
+    const cat = await createTestCategory(user.id, { name: 'Bills', kind: 'expense' });
+
+    await request(testApp)
+      .post('/api/transactions')
+      .set(authHeader(user.id))
+      .send({
+        type: 'expense',
+        amount: 25,
+        fromAccountId: acc.id,
+        categoryId: cat.id,
+        date: '2026-03-15T12:00:00.000Z',
+        note: 'Internet',
+      });
+
+    const res = await request(testApp)
+      .get(`/api/transactions?type=expense&categoryId=${cat.id}&accountId=${acc.id}&from=2026-03-01T00:00:00.000Z&to=2026-03-31T23:59:59.999Z`)
+      .set(authHeader(user.id));
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+    expect(res.body[0].note).toBe('Internet');
+  });
+
+  it('GET /api/transactions rejects invalid filter IDs and dates with 400', async () => {
+    const user = await createTestUser('txnbadq@test.com', 'Bad Query');
+
+    const badCat = await request(testApp).get('/api/transactions?categoryId=bad').set(authHeader(user.id));
+    expect(badCat.status).toBe(400);
+
+    const badAcc = await request(testApp).get('/api/transactions?accountId=bad').set(authHeader(user.id));
+    expect(badAcc.status).toBe(400);
+
+    const badFrom = await request(testApp).get('/api/transactions?from=not-a-date').set(authHeader(user.id));
+    expect(badFrom.status).toBe(400);
+
+    const badTo = await request(testApp).get('/api/transactions?to=not-a-date').set(authHeader(user.id));
+    expect(badTo.status).toBe(400);
+  });
+
+  it('returns 400/404 for insufficient balance, invalid IDs, and missing transactions', async () => {
+    const user = await createTestUser('txnerr@test.com', 'Err User');
+    const acc = await createTestAccount(user.id, { balance: 1000 });
+
+    const over = await request(testApp)
+      .post('/api/transactions')
+      .set(authHeader(user.id))
+      .send({ type: 'expense', amount: 50000, fromAccountId: acc.id });
+    expect(over.status).toBe(400);
+
+    const badPatch = await request(testApp)
+      .patch('/api/transactions/not-an-id')
+      .set(authHeader(user.id))
+      .send({ note: 'X' });
+    expect(badPatch.status).toBe(400);
+
+    const missingId = '507f1f77bcf86cd799439011';
+    const notFoundPatch = await request(testApp)
+      .patch(`/api/transactions/${missingId}`)
+      .set(authHeader(user.id))
+      .send({ note: 'X' });
+    expect(notFoundPatch.status).toBe(404);
+
+    const notFoundDel = await request(testApp)
+      .delete(`/api/transactions/${missingId}`)
+      .set(authHeader(user.id));
+    expect(notFoundDel.status).toBe(404);
   });
 });

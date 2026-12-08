@@ -1,0 +1,154 @@
+/* ============================================================
+   FinCheck — editorial design system
+   Paper + ink, Fraunces serif display/numbers, Inter for UI,
+   hairline rules, a single quiet deep-green accent.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --bg: #fcfaf8;        /* clean off-white */
+  --bg-2: #f3f0ea;      /* subtle fill */
+  --surface: #ffffff;   /* pure white surfaces */
+  --ink: #1a1918;       /* primary text */
+  --ink-soft: #57544e;  /* secondary text */
+  --muted: #8e8a83;     /* labels / tertiary */
+  --faint: #c5c1b9;
+  --line: #e8e5df;      /* hairline rules */
+  --line-light: rgba(28, 27, 24, 0.05);
+  --line-strong: #d1cdc5;
+
+  --accent: #2b6343;        /* vibrant deep green */
+  --accent-press: #204a32;
+  --accent-soft: rgba(43, 99, 67, 0.12);
+  --on-accent: #ffffff;
+
+  --field: #ffffff;         /* input background */
+  --contrast: #1a1918;      /* solid-button bg (flips per theme) */
+  --on-contrast: #ffffff;
+
+  --income: #247d4e;
+  --expense: #c44133;
+  --transfer: #426a8c;
+  --income-soft: rgba(36, 125, 78, 0.12);
+  --expense-soft: rgba(196, 65, 51, 0.12);
+  --transfer-soft: rgba(66, 106, 140, 0.12);
+
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow: 0 1px 3px rgba(28, 27, 24, 0.05);
+
+  /* Light theme category colors (richer/darker to contrast against white) */
+  --cat-indigo: #4338ca;
+  --cat-violet: #6d28d9;
+  --cat-pink:   #be185d;
+  --cat-red:    #b91c1c;
+  --cat-orange: #c2410c;
+  --cat-yellow: #a16207;
+  --cat-green:  #15803d;
+  --cat-sky:    #0369a1;
+  --cat-teal:   #0f766e;
+  --cat-slate:  #334155;
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+}
+
+/* Warm dark editorial theme */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15140f;
+  --bg-2: #1d1b15;
+  --surface: #1c1a14;
+  --field: #232018;
+  --ink: #ece7da;
+  --ink-soft: #b6b0a0;
+  --muted: #8a8576;
+  --faint: #5c584d;
+  --line: rgba(236, 231, 218, 0.1);
+  --line-light: rgba(236, 231, 218, 0.05);
+  --line-strong: rgba(236, 231, 218, 0.2);
+
+  --accent: #6fb893;
+  --accent-press: #5aa37e;
+  --accent-soft: rgba(111, 184, 147, 0.14);
+  --on-accent: #15140f;
+
+  --contrast: #ece7da;
+  --on-contrast: #15140f;
+
+  --income: #6db38a;
+  --expense: #e0876f;
+  --transfer: #84acd6;
+  --income-soft: rgba(109, 179, 138, 0.14);
+  --expense-soft: rgba(224, 135, 111, 0.14);
+  --transfer-soft: rgba(132, 172, 214, 0.14);
+
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+
+  /* Dark theme category colors (original vibrant tailwind 500s) */
+  --cat-indigo: #6366f1;
+  --cat-violet: #8b5cf6;
+  --cat-pink:   #ec4899;
+  --cat-red:    #ef4444;
+  --cat-orange: #f97316;
+  --cat-yellow: #eab308;
+  --cat-green:  #16a34a;
+  --cat-sky:    #0ea5e9;
+  --cat-teal:   #14b8a6;
+  --cat-slate:  #64748b;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+
+/* Hide number-input spinner arrows */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font-family: inherit; cursor: pointer; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+
+.serif { font-family: var(--serif); }
+.muted { color: var(--muted); }
+.center { text-align: center; }
+.pad { padding: 30px 8px; }
+.grow { flex: 1; }
+.row { display: flex; align-items: center; }
+.grid { display: grid; }
+.gap { gap: 10px; }
+.full { width: 100%; }
+
+/* editorial micro-label */
+.eyebrow, .networth-label, .stat-label, .section-label, .field-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* numbers + headings in serif */
+.networth-value, .stat-value, .txn-amount, .account-balance, .bd-amt, .amount-field input,
+.amount-field .amount-symbol, .month-switch > span {
+  font-family: var(--serif);
+  font-feature-settings: "tnum" 1;
+}
