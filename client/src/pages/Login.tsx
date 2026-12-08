@@ -1,76 +1,32 @@
-import { useState } from "react";
-import { useAuth } from "../auth/AuthContext";
 import { Icon } from "../lib/icons";
-import { errMessage } from "../api/client";
-import { useDelayedPending } from "../lib/useDelayedPending";
 import { PasswordChecklist } from "../components/PasswordChecklist";
-
-function detectDefaultCurrency(): string {
-  if (typeof navigator === "undefined") return "INR";
-  const lang = navigator.language || "";
-  if (lang.startsWith("en-US")) return "USD";
-  if (lang.startsWith("en-GB")) return "GBP";
-  if (lang.includes("EUR") || lang.startsWith("de") || lang.startsWith("fr") || lang.startsWith("es") || lang.startsWith("it")) return "EUR";
-  return "INR";
-}
+import { useAuthForm } from "../components/auth/useAuthForm";
 
 export function Login({ hydrating, sessionError, onRetrySession }: {
   hydrating?: boolean;
   sessionError?: string | null;
   onRetrySession?: () => void;
 }) {
-  const { login, register } = useAuth();
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [currency, setCurrency] = useState(detectDefaultCurrency);
-  const [error, setError] = useState("");
-  const [emailBlurError, setEmailBlurError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const delayedBusy = useDelayedPending(busy);
-
-  // Email format check
-  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const isValidPassword = mode === "register" ? password.length >= 8 && /[0-9]/.test(password) : password.length > 0;
-  const isValidName = mode === "login" || name.trim().length > 0;
-
-  const canSubmit = isValidEmail && isValidPassword && isValidName;
-
-  function validateEmailInline() {
-    if (email.trim() && !isValidEmail) {
-      setEmailBlurError("Please enter a valid email address");
-    } else {
-      setEmailBlurError("");
-    }
-  }
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!canSubmit) return;
-    setError("");
-    setEmailBlurError("");
-    setBusy(true);
-    try {
-      const cleanEmail = email.trim();
-      const cleanName = name.trim();
-      if (mode === "login") await login(cleanEmail, password);
-      else await register(cleanEmail, cleanName, password, currency);
-    } catch (err) {
-      setError(errMessage(err, "Could not sign in"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  function getMissingHint() {
-    if (!email.trim()) return "Enter your email address";
-    if (!isValidEmail) return "Enter a valid email address";
-    if (mode === "register" && !name.trim()) return "Enter your name";
-    if (!password) return "Enter your password";
-    if (mode === "register" && !isValidPassword) return "Meet all password requirements";
-    return "";
-  }
+  const {
+    mode,
+    switchMode,
+    name,
+    setName,
+    email,
+    handleEmailChange,
+    password,
+    setPassword,
+    currency,
+    setCurrency,
+    error,
+    emailBlurError,
+    validateEmailInline,
+    busy,
+    delayedBusy,
+    canSubmit,
+    missingHint,
+    submit,
+  } = useAuthForm();
 
   return (
     <div className="auth-page">
@@ -107,10 +63,10 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
         )}
 
         <div className="type-toggle">
-          <button className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); setEmailBlurError(""); }}>
+          <button className={mode === "login" ? "active" : ""} onClick={() => switchMode("login")}>
             Log in
           </button>
-          <button className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); setEmailBlurError(""); }}>
+          <button className={mode === "register" ? "active" : ""} onClick={() => switchMode("register")}>
             Sign up
           </button>
         </div>
@@ -151,7 +107,7 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
               className="input"
               type="email"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); if (emailBlurError) setEmailBlurError(""); }}
+              onChange={(e) => handleEmailChange(e.target.value)}
               onBlur={validateEmailInline}
               placeholder="you@example.com"
               autoComplete="email"
@@ -189,7 +145,7 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
             {delayedBusy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
           </button>
           {!canSubmit && !busy && (
-            <p className="field-hint" aria-live="polite">{getMissingHint()}</p>
+            <p className="field-hint" aria-live="polite">{missingHint}</p>
           )}
         </form>
       </div>
