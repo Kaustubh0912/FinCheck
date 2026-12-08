@@ -1,4 +1,3 @@
-import type { NextFunction, Response } from "express";
 import mongoose from "mongoose";
 import { Account, Category, Split, Transaction } from "../db";
 import { hasSufficientBalance } from "./balances";
@@ -144,15 +143,4 @@ export async function repaySplitInSession(
   }
   await split.save({ session });
   return split;
-}
-
-export function handleSplitRouteError(err: unknown, res: Response, next: NextFunction) {
-  const message = (err as Error).message;
-  if (message?.startsWith("400:")) {
-    res.status(400).json({ error: message.substring(4) });
-  } else if (message?.startsWith("404:")) {
-    res.status(404).json({ error: message.substring(4) });
-  } else {
-    next(err);
-  }
 }

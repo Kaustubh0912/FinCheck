@@ -6,9 +6,9 @@ import { createSplitSchema, repaySplitSchema } from "../lib/validate";
 import {
   buildSplitQuery,
   createSplitInSession,
-  handleSplitRouteError,
   repaySplitInSession,
 } from "../lib/splits";
+import { handleSessionRouteError } from "../lib/route-errors";
 
 export const splitsRouter = Router();
 splitsRouter.use(requireAuth);
@@ -53,7 +53,7 @@ splitsRouter.post("/", async (req: AuthedRequest, res, next) => {
 
     res.status(201).json(split);
   } catch (err: unknown) {
-    handleSplitRouteError(err, res, next);
+    handleSessionRouteError(err, res, next);
   }
 });
 
@@ -81,6 +81,6 @@ splitsRouter.post("/:id/repay", async (req: AuthedRequest, res, next) => {
 
     res.json(splitResult);
   } catch (err: unknown) {
-    handleSplitRouteError(err, res, next);
+    handleSessionRouteError(err, res, next);
   }
 });

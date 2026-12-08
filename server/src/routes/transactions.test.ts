@@ -153,6 +153,6 @@ describe('Transactions routes', () => {
     const getRes = await request(testApp)
       .get('/api/transactions')
       .set(authHeader(user.id));
-    expect(getRes.body.find((t: any) => t.id === txnId)).toBeUndefined();
+    expect(getRes.body.find((t: { id: string }) => t.id === txnId)).toBeUndefined();
   });
 });

@@ -8,8 +8,8 @@ import {
   assertTransactionOwnership,
   buildTransactionQuery,
   findPopulatedTransaction,
-  handleTransactionRouteError,
 } from "../lib/transactions";
+import { handleSessionRouteError } from "../lib/route-errors";
 
 export const transactionsRouter = Router();
 transactionsRouter.use(requireAuth);
@@ -99,7 +99,7 @@ transactionsRouter.post("/", async (req: AuthedRequest, res, next) => {
     const populated = await findPopulatedTransaction(transaction!._id);
     res.status(201).json(populated);
   } catch (err: unknown) {
-    handleTransactionRouteError(err, res, next);
+    handleSessionRouteError(err, res, next);
   }
 });
 
@@ -187,7 +187,7 @@ transactionsRouter.patch("/:id", async (req: AuthedRequest, res, next) => {
     const populated = await findPopulatedTransaction(transaction!._id);
     res.json(populated);
   } catch (err: unknown) {
-    handleTransactionRouteError(err, res, next);
+    handleSessionRouteError(err, res, next);
   }
 });
 
@@ -214,6 +214,6 @@ transactionsRouter.delete("/:id", async (req: AuthedRequest, res, next) => {
 
     res.status(204).end();
   } catch (err: unknown) {
-    handleTransactionRouteError(err, res, next);
+    handleSessionRouteError(err, res, next);
   }
 });

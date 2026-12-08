@@ -1,4 +1,3 @@
-import type { NextFunction, Response } from "express";
 import mongoose from "mongoose";
 import { Account, Category, Transaction } from "../db";
 
@@ -101,15 +100,4 @@ export async function findPopulatedTransaction(id: unknown) {
     .populate("fromAccount", "id name icon color")
     .populate("toAccount", "id name icon color")
     .populate("category", "id name icon color kind");
-}
-
-export function handleTransactionRouteError(err: unknown, res: Response, next: NextFunction) {
-  const message = (err as Error).message;
-  if (message?.startsWith("400:")) {
-    res.status(400).json({ error: message.substring(4) });
-  } else if (message?.startsWith("404:")) {
-    res.status(404).json({ error: message.substring(4) });
-  } else {
-    next(err);
-  }
 }
