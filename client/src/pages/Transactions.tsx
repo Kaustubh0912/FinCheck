@@ -13,7 +13,9 @@ import { Dropdown, type DropdownOption } from "../components/Dropdown";
 import { SmartRangeInput } from "../components/SmartRangeInput";
 import { Icon } from "../lib/icons";
 import { parseSmartRange, toYmd } from "../lib/date";
-import { currencySymbol, dayKey, formatDayHeading, formatMoney } from "../lib/format";
+import { currencySymbol, formatDayHeading, formatMoney } from "../lib/format";
+import { calculateNetFlow, deduplicateTransactions, groupTransactionsByDay } from "../lib/transaction-list";
+import { detectDatePreset, getPresetRange, type DatePreset } from "../lib/transaction-filters";
 import type { Transaction, TxnType } from "../lib/types";
 
 const TYPE_FILTERS: { key: TxnType | "all"; label: string }[] = [
@@ -25,8 +27,6 @@ const TYPE_FILTERS: { key: TxnType | "all"; label: string }[] = [
   { key: "reimbursement", label: "Reimburse" },
 ];
 
-type DatePreset = "all" | "this_month" | "last_30_days" | "this_year" | "custom";
-
 const DATE_PRESET_OPTIONS: DropdownOption[] = [
   { value: "all", label: "All time" },
   { value: "this_month", label: "This month" },
@@ -34,66 +34,6 @@ const DATE_PRESET_OPTIONS: DropdownOption[] = [
   { value: "this_year", label: "This year" },
   { value: "custom", label: "Custom range…" },
 ];
-
-function getPresetRange(preset: DatePreset): { from?: string; to?: string } {
-  const now = new Date();
-  if (preset === "this_month") {
-    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-    return { from: from.toISOString(), to: to.toISOString() };
-  }
-  if (preset === "last_30_days") {
-    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29, 0, 0, 0, 0);
-    const to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-    return { from: from.toISOString(), to: to.toISOString() };
-  }
-  if (preset === "this_year") {
-    const from = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
-    const to = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
-    return { from: from.toISOString(), to: to.toISOString() };
-  }
-  return {};
-}
-
-function detectDatePreset(fromStr: string, toStr: string): DatePreset {
-  if (!fromStr && !toStr) return "all";
-  const fromD = new Date(fromStr);
-  const toD = new Date(toStr);
-  if (isNaN(fromD.getTime()) || isNaN(toD.getTime())) return "custom";
-
-  const now = new Date();
-  // Check this_month
-  const startMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
-  const endMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
-  if (
-    Math.abs(fromD.getTime() - startMonth.getTime()) < 5000 &&
-    Math.abs(toD.getTime() - endMonth.getTime()) < 5000
-  ) {
-    return "this_month";
-  }
-
-  // Check this_year
-  const startYear = new Date(now.getFullYear(), 0, 1, 0, 0, 0, 0);
-  const endYear = new Date(now.getFullYear(), 11, 31, 23, 59, 59, 999);
-  if (
-    Math.abs(fromD.getTime() - startYear.getTime()) < 5000 &&
-    Math.abs(toD.getTime() - endYear.getTime()) < 5000
-  ) {
-    return "this_year";
-  }
-
-  // Check last_30_days (today plus preceding 29 days)
-  const start30 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29, 0, 0, 0, 0);
-  const end30 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
-  if (
-    Math.abs(fromD.getTime() - start30.getTime()) < 5000 &&
-    Math.abs(toD.getTime() - end30.getTime()) < 5000
-  ) {
-    return "last_30_days";
-  }
-
-  return "custom";
-}
 
 export function Transactions() {
   const { user } = useAuth();
@@ -384,28 +324,14 @@ export function Transactions() {
   // Flatten and deduplicate by transaction ID
   const txns = useMemo(() => {
     const raw = data?.pages.flatMap((page) => page.items) ?? [];
-    const seen = new Set<string>();
-    const deduped: Transaction[] = [];
-    for (const t of raw) {
-      if (!seen.has(t.id)) {
-        seen.add(t.id);
-        deduped.push(t);
-      }
-    }
-    return deduped;
+    return deduplicateTransactions(raw);
   }, [data]);
 
   const totalCount = data?.pages[0]?.totalCount;
 
   // Group continuous days
   const groups = useMemo(() => {
-    const map = new Map<string, Transaction[]>();
-    for (const t of txns) {
-      const key = dayKey(t.date);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(t);
-    }
-    return Array.from(map.entries());
+    return groupTransactionsByDay(txns);
   }, [txns]);
 
   // Active filter count (excluding query)
@@ -421,16 +347,7 @@ export function Transactions() {
 
   // Calculate net monetary flow across loaded items
   const loadedNet = useMemo(() => {
-    return txns.reduce(
-      (sum, t) =>
-        sum +
-        (t.type === "income" || t.type === "reimbursement"
-          ? t.amount
-          : t.type === "expense"
-          ? -t.amount
-          : 0),
-      0
-    );
+    return calculateNetFlow(txns);
   }, [txns]);
 
   const countForPlural = totalCount !== undefined ? totalCount : txns.length;
@@ -636,16 +553,7 @@ export function Transactions() {
       ) : (
         <div className="fade-in">
           {groups.map(([day, items]) => {
-            const dayTotal = items.reduce(
-              (sum, t) =>
-                sum +
-                (t.type === "income" || t.type === "reimbursement"
-                  ? t.amount
-                  : t.type === "expense"
-                  ? -t.amount
-                  : 0),
-              0
-            );
+            const dayTotal = calculateNetFlow(items);
             return (
               <section key={day} className="day-group">
                 <div className="day-head">
