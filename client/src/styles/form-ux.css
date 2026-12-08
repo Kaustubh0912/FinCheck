@@ -1,0 +1,65 @@
+/* ===== Form UX Enhancements ===== */
+.field-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.field-header .field-label {
+  margin-bottom: 0;
+}
+
+.char-count {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+.char-count.near-limit {
+  color: #f59e0b;
+}
+.char-count.limit-reached {
+  color: var(--expense);
+  font-weight: 700;
+}
+
+.field-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 6px;
+  min-height: 1.2em;
+  transition: opacity 0.2s ease;
+}
+
+.inline-error {
+  font-size: 0.78rem;
+  color: var(--expense);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.pwd-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pwd-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+.pwd-checklist li.check-pass {
+  color: var(--income);
+  font-weight: 500;
+}
+.pwd-checklist li svg {
+  font-size: 0.85rem;
+  width: 14px;
+}
