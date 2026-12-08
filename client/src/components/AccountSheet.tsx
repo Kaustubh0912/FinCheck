@@ -1,15 +1,11 @@
-import { useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
-import { IconPicker } from "./IconPicker";
-import { useSaveAccount, useDeleteAccount } from "../api/hooks";
 import { useAuth } from "../auth/AuthContext";
 import { currencySymbol } from "../lib/format";
-import { Icon, accountTypeIcon } from "../lib/icons";
-import { errMessage } from "../api/client";
-import { resolveThemeColor } from "../lib/colors";
+import { Icon } from "../lib/icons";
 import type { Account, AccountType } from "../lib/types";
-import { useDelayedPending } from "../lib/useDelayedPending";
 import { CharCount } from "./CharCount";
+import { AccountStylePicker } from "./accounts/AccountStylePicker";
+import { useAccountForm } from "./accounts/useAccountForm";
 
 const TYPES: { key: AccountType; label: string; icon: string }[] = [
   { key: "bank", label: "Bank", icon: "bank" },
@@ -21,71 +17,32 @@ const TYPES: { key: AccountType; label: string; icon: string }[] = [
   { key: "other", label: "Other", icon: "box" },
 ];
 
-const COLORS = ["#6366f1", "#8b5cf6", "#ec4899", "#ef4444", "#f97316", "#eab308", "#16a34a", "#0ea5e9", "#14b8a6", "#64748b"];
-
 export function AccountSheet({ open, onClose, editing }: { open: boolean; onClose: () => void; editing?: Account }) {
   const { user } = useAuth();
   const symbol = currencySymbol(user?.currency);
-  const save = useSaveAccount();
-  const del = useDeleteAccount();
-  const delayedSavePending = useDelayedPending(save.isPending);
-
-  const [name, setName] = useState("");
-  const [type, setType] = useState<AccountType>("bank");
-  const [icon, setIcon] = useState("bank");
-  const [color, setColor] = useState(COLORS[0]);
-  const [openingBalance, setOpeningBalance] = useState("");
-  const [goalTarget, setGoalTarget] = useState("");
-  const [archived, setArchived] = useState(false);
-  const [error, setError] = useState("");
-
-  const canSubmit = name.trim().length > 0;
-
-  useEffect(() => {
-    if (!open) return;
-    if (editing) {
-      setName(editing.name);
-      setType(editing.type);
-      setIcon(editing.icon);
-      setColor(editing.color);
-      setOpeningBalance(String(editing.openingBalance / 100));
-      setGoalTarget(editing.goalTarget ? String(editing.goalTarget / 100) : "");
-      setArchived(editing.archived);
-    } else {
-      setName("");
-      setType("bank");
-      setIcon("bank");
-      setColor(COLORS[0]);
-      setOpeningBalance("");
-      setGoalTarget("");
-      setArchived(false);
-    }
-    setError("");
-  }, [open, editing]);
-
-  function submit() {
-    setError("");
-    if (!canSubmit) return setError("Give the account a name.");
-    save.mutate(
-      {
-        id: editing?.id,
-        name: name.trim(),
-        type,
-        icon,
-        color,
-        openingBalance: Number(openingBalance) || 0,
-        goalTarget: goalTarget ? Number(goalTarget) : null,
-        ...(editing ? { archived } : {}),
-      },
-      { onSuccess: () => onClose(), onError: (e) => setError(errMessage(e)) }
-    );
-  }
-
-  function remove() {
-    if (!editing) return;
-    if (!window.confirm("Are you sure you want to delete this account?")) return;
-    del.mutate(editing.id, { onSuccess: () => onClose(), onError: (e) => setError(errMessage(e)) });
-  }
+  const {
+    name,
+    setName,
+    type,
+    changeType,
+    icon,
+    setIcon,
+    color,
+    setColor,
+    openingBalance,
+    changeOpeningBalance,
+    goalTarget,
+    changeGoalTarget,
+    archived,
+    setArchived,
+    error,
+    canSubmit,
+    isSaving,
+    delayedSavePending,
+    isDeleting,
+    submit,
+    remove,
+  } = useAccountForm({ open, onClose, editing });
 
   return (
     <Sheet
@@ -104,15 +61,15 @@ export function AccountSheet({ open, onClose, editing }: { open: boolean; onClos
           )}
           <div className="row gap">
             {editing && (
-              <button className="btn btn-ghost-danger" onClick={remove} disabled={del.isPending}>
+              <button className="btn btn-ghost-danger" onClick={remove} disabled={isDeleting}>
                 <Icon name="trash" /> Delete
               </button>
             )}
-            <button className="btn btn-primary grow" onClick={submit} disabled={save.isPending || !canSubmit}>
+            <button className="btn btn-primary grow" onClick={submit} disabled={isSaving || !canSubmit}>
               {delayedSavePending ? "Saving…" : editing ? "Save changes" : "Create account"}
             </button>
           </div>
-          {!canSubmit && !save.isPending && (
+          {!canSubmit && !isSaving && (
             <p className="field-hint">Give the account a name</p>
           )}
         </div>
@@ -140,10 +97,7 @@ export function AccountSheet({ open, onClose, editing }: { open: boolean; onClos
             <button
               key={t.key}
               className={`chip ${type === t.key ? "chip-active" : ""}`}
-              onClick={() => {
-                setType(t.key);
-                if (!editing) setIcon(accountTypeIcon(t.key));
-              }}
+              onClick={() => changeType(t.key)}
             >
               <Icon name={t.icon} /> {t.label}
             </button>
@@ -160,11 +114,7 @@ export function AccountSheet({ open, onClose, editing }: { open: boolean; onClos
             inputMode="decimal"
             placeholder="0"
             value={openingBalance}
-            onChange={(e) => {
-              const val = e.target.value.replace(/[^0-9.]/g, "");
-              const parts = val.split(".");
-              setOpeningBalance(parts.length > 2 ? parts[0] + "." + parts.slice(1).join("") : val);
-            }}
+            onChange={(e) => changeOpeningBalance(e.target.value)}
           />
         </div>
       </div>
@@ -178,35 +128,18 @@ export function AccountSheet({ open, onClose, editing }: { open: boolean; onClos
             inputMode="decimal"
             placeholder="No goal set"
             value={goalTarget}
-            onChange={(e) => {
-              const val = e.target.value.replace(/[^0-9.]/g, "");
-              const parts = val.split(".");
-              setGoalTarget(parts.length > 2 ? parts[0] + "." + parts.slice(1).join("") : val);
-            }}
+            onChange={(e) => changeGoalTarget(e.target.value)}
           />
         </div>
         <p className="date-hint">Set a target balance to track your savings progress.</p>
       </div>
 
-      <div className="field">
-        <label className="field-label">Icon</label>
-        <IconPicker value={icon} color={color} onChange={setIcon} />
-      </div>
-
-      <div className="field">
-        <label className="field-label">Colour</label>
-        <div className="swatch-row">
-          {COLORS.map((c) => (
-            <button
-              key={c}
-              className={`swatch ${color === c ? "swatch-active" : ""}`}
-              style={{ background: resolveThemeColor(c) }}
-              onClick={() => setColor(c)}
-              aria-label={`Colour ${c}`}
-            />
-          ))}
-        </div>
-      </div>
+      <AccountStylePicker
+        icon={icon}
+        onIconChange={setIcon}
+        color={color}
+        onColorChange={setColor}
+      />
 
       {editing && (
         <label className="toggle-row">
