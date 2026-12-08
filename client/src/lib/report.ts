@@ -1,46 +1,7 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import type { Summary, Transaction, Split } from "./types";
-
-type RGB = [number, number, number];
-const INK: RGB = [28, 27, 24];
-const GREEN: RGB = [31, 81, 50];
-const MUTED: RGB = [140, 136, 124];
-const LINE: RGB = [214, 208, 193];
-const INC: RGB = [44, 110, 73];
-const EXP: RGB = [162, 59, 46];
-
-function money(minor: number, currency: string): string {
-  return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-    style: "currency",
-    currency,
-    currencyDisplay: "code",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(minor / 100);
-}
-
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-}
-
-function cap(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function truncate(s: string, n: number): string {
-  return s.length > n ? s.slice(0, n) + "..." : s;
-}
-
-// jsPDF's built-in Helvetica/Times fonts use WinAnsi (CP1252) encoding
-// which does not include U+2192, so use ASCII " -> " instead.
-function accountText(t: Transaction): string {
-  if (t.type === "transfer" || t.type === "saving")
-    return `${t.fromAccount?.name ?? "?"} -> ${t.toAccount?.name ?? "?"}`;
-  if (t.type === "income" || t.type === "reimbursement")
-    return t.toAccount?.name ?? "?";
-  return t.fromAccount?.name ?? "?";
-}
+import { accountText, cap, EXP, fmtDate, GREEN, INC, INK, LINE, money, MUTED, truncate, type RGB } from "./report/format";
 
 export interface ReportOptions {
   user: { name: string; currency: string; monthlyBudget?: number | null };
