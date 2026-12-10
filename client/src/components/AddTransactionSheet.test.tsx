@@ -9,7 +9,6 @@ import { AddTransactionSheet } from "./AddTransactionSheet";
 const mocks = vi.hoisted(() => ({
   saveMutate: vi.fn(),
   deleteMutate: vi.fn(),
-  splitMutate: vi.fn(),
 }));
 
 vi.mock("./Sheet", () => ({
@@ -33,7 +32,6 @@ vi.mock("../api/hooks", () => ({
   useCategories: () => ({ data: [] }),
   useSaveTransaction: () => ({ isPending: false, mutate: mocks.saveMutate }),
   useDeleteTransaction: () => ({ isPending: false, mutate: mocks.deleteMutate }),
-  useCreateSplit: () => ({ isPending: false, mutate: mocks.splitMutate }),
 }));
 
 vi.mock("../api/client", () => ({ errMessage: (error: unknown) => error instanceof Error ? error.message : "Request failed" }));
@@ -43,7 +41,6 @@ describe("AddTransactionSheet", () => {
   beforeEach(() => {
     mocks.saveMutate.mockReset();
     mocks.deleteMutate.mockReset();
-    mocks.splitMutate.mockReset();
   });
 
   it("closes after a successful save and announces the result", async () => {

@@ -3,7 +3,7 @@
 .app-content {
   max-width: 580px;
   margin: 0 auto;
-  padding: 30px 20px calc(130px + env(safe-area-inset-bottom));
+  padding: 30px 20px calc(154px + env(safe-area-inset-bottom));
 }
 .page { display: grid; gap: 26px; animation: rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; }
@@ -12,7 +12,7 @@
 
 /* ===== Balance (hero) — borderless, big serif ===== */
 .networth-card { display: grid; gap: 6px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.networth-value { font-size: 3.1rem; font-weight: 500; letter-spacing: -0.025em; line-height: 1.02; color: var(--ink); }
+.networth-value { font-size: 3.1rem; font-weight: 500; letter-spacing: -0.025em; line-height: 1.02; color: var(--ink); font-variant-numeric: tabular-nums; }
 .networth-card.subtle .networth-value { font-size: 2.2rem; }
 .networth-accounts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .networth-chip {
@@ -46,11 +46,12 @@
 .stat-card { padding: 6px 4px; display: grid; gap: 5px; }
 .stat-card + .stat-card { border-left: 1px solid var(--line); padding-left: 22px; }
 .stat-ic { display: none; }
-.stat-value { font-weight: 500; font-size: 1.5rem; letter-spacing: -0.01em; }
+.stat-value { font-weight: 500; font-size: 1.5rem; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 
 /* ===== Section / card (borderless, divided by a top rule) ===== */
 .card { display: grid; gap: 16px; padding-top: 22px; border-top: 1px solid var(--line); }
 .card-title { font-family: var(--serif); font-size: 1.2rem; font-weight: 500; letter-spacing: -0.01em; }
+.card-desc { font-size: 0.88rem; line-height: 1.5; }
 .card-head { display: flex; align-items: baseline; justify-content: space-between; }
 .link {
   color: var(--accent);
@@ -93,7 +94,7 @@
 .bd-name svg { color: var(--muted); font-size: 0.85em; }
 .bd-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bd-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-.bd-amt { font-size: 0.98rem; white-space: nowrap; }
+.bd-amt { font-size: 0.98rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bd-track { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
 .bd-fill { height: 100%; background: var(--ink); border-radius: 2px; transition: width 0.3s ease, background-color 0.3s ease; }
 
@@ -142,17 +143,19 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  width: 100%;
+  width: calc(100% + 20px);
+  margin: 0 -10px;
   background: none;
   border: none;
   border-bottom: 1px solid var(--line);
-  padding: 15px 2px;
+  border-radius: var(--radius);
+  padding: 14px 10px;
   text-align: left;
   color: var(--ink);
-  transition: padding-left 0.15s ease;
+  transition: background 0.12s ease;
 }
 .txn:last-child { border-bottom: none; }
-.txn:hover { padding-left: 5px; }
+.txn:hover { background: var(--bg-2); }
 .txn-icon {
   width: 38px; height: 38px;
   border-radius: 50%;
@@ -168,7 +171,7 @@
 .txn-sub svg { font-size: 0.7em; margin: 0 3px; opacity: 0.7; }
 .off-budget-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 4px; background: var(--bg-2); border-radius: 4px; font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; font-weight: 500; }
 .off-budget-badge svg { margin: 0; font-size: 1em; opacity: 1; }
-.txn-amount { font-size: 1.05rem; white-space: nowrap; }
+.txn-amount { font-size: 1.05rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .amt-income { color: var(--income); }
 .amt-expense { color: var(--expense); }
@@ -204,17 +207,21 @@
   background: none;
   border: none;
   border-bottom: 1px solid var(--line);
-  padding: 17px 2px;
-  width: 100%;
+  border-radius: var(--radius);
+  padding: 16px 10px;
+  margin: 0 -10px;
+  width: calc(100% + 20px);
   text-align: left;
   color: var(--ink);
+  transition: background 0.12s ease;
 }
+.account-card:hover { background: var(--bg-2); }
 .account-card:last-child { border-bottom: none; }
 .account-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-content: center; font-size: 1.05rem; flex-shrink: 0; }
 .account-info { flex: 1; min-width: 0; }
 .account-name { display: block; font-weight: 500; }
 .account-type { display: block; font-size: 0.75rem; color: var(--muted); text-transform: capitalize; letter-spacing: 0.02em; }
-.account-balance { font-size: 1.15rem; }
+.account-balance { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 
 /* ===== Goal Cards ===== */
 .goal-card {
@@ -235,28 +242,4 @@
 .goal-track { height: 6px; background: var(--bg-2); border-radius: 999px; overflow: hidden; position: relative; margin: 4px 0; }
 .goal-fill { height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 .goal-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-soft); }
-.goal-amt { font-family: var(--serif); color: var(--ink-soft); font-weight: 500; }
-
-/* ===== Split Meta ===== */
-.split-meta-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-  margin-top: 4px;
-}
-.split-meta-item {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-}
-.split-meta-label {
-  color: var(--muted);
-}
-.split-meta-val {
-  font-family: var(--serif);
-  font-weight: 500;
-  color: var(--ink);
-}
+.goal-amt { font-family: var(--serif); color: var(--ink-soft); font-weight: 500; font-variant-numeric: tabular-nums; }

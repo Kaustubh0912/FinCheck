@@ -214,45 +214,79 @@
 .dropdown-check { color: var(--accent); font-size: 0.8em; }
 .dropdown-bullet { width: 15px; height: 15px; flex-shrink: 0; }
 
-/* ===== Pill nav ===== */
+/* ===== Mobile nav & primary Add action ===== */
+.mobile-nav-wrap {
+  position: fixed;
+  inset: auto 0 0 0;
+  pointer-events: none;
+  z-index: 60;
+}
+.mobile-add-btn {
+  pointer-events: auto;
+  position: fixed;
+  right: 16px;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 8px 24px rgba(31, 81, 50, 0.28);
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.mobile-add-btn:hover { background: var(--accent-press); }
+.mobile-add-btn:active { transform: scale(0.96); }
+
 .pillnav {
+  pointer-events: auto;
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(18px + env(safe-area-inset-bottom));
-  width: calc(100% - 16px);
-  max-width: 440px;
-  z-index: 60;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: calc(100% - 20px);
+  max-width: 460px;
 }
 .pillnav-inner {
-  display: flex; align-items: center; justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 8px 8px;
+  border-radius: 22px;
+  padding: 6px;
   box-shadow: 0 10px 30px rgba(28, 27, 24, 0.1);
 }
 .pillnav-item {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center;
-  color: var(--muted); font-size: 19px;
-  height: 42px; width: 42px; max-width: 46px; margin: 0 auto;
-  border-radius: 50%;
-  transition: color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  padding: 6px 4px;
+  border-radius: 16px;
+  color: var(--muted);
+  transition: color 0.16s ease, background 0.16s ease, transform 0.14s ease;
 }
-.pillnav-item:active { transform: scale(0.88); }
+.pillnav-item:hover { color: var(--ink); }
+.pillnav-item:active { transform: scale(0.94); }
 .pillnav-item.active { color: var(--accent); background: var(--accent-soft); }
-.pillnav-add {
-  width: 52px; height: 52px; border-radius: 50%;
-  border: 4px solid var(--bg);
-  margin-top: -22px; font-size: 20px;
-  background: var(--accent); color: var(--on-accent);
-  display: grid; place-content: center;
-  box-shadow: 0 6px 18px rgba(31, 81, 50, 0.3);
-  flex-shrink: 0;
-  transition: transform 0.12s ease, background 0.15s ease;
+.pillnav-icon { font-size: 1.05rem; }
+.pillnav-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
-.pillnav-add:hover { background: var(--accent-press); }
-.pillnav-add:active { transform: scale(0.9); }
 
 /* ===== Native modal bottom sheet ===== */
 .sheet {

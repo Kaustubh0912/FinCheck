@@ -11,9 +11,8 @@ const SHORTCUTS = [
   { key: "Alt + 1", desc: "Home" },
   { key: "Alt + 2", desc: "Budget" },
   { key: "Alt + 3", desc: "Activity" },
-  { key: "Alt + 4", desc: "Splits" },
-  { key: "Alt + 5", desc: "Accounts" },
-  { key: "Alt + 6", desc: "Settings" },
+  { key: "Alt + 4", desc: "Accounts" },
+  { key: "Alt + 5", desc: "Settings" },
   { key: "Alt + T", desc: "Add Transaction" },
   { key: "Alt + F", desc: "Search & Filter" },
   { key: "Alt + /", desc: "Toggle this card" },
@@ -21,7 +20,7 @@ const SHORTCUTS = [
 ];
 
 const SHEET_SHORTCUTS = [
-  { key: "Alt + 1-4", desc: "Switch type" },
+  { key: "Alt + 1-3", desc: "Switch type" },
   { key: "Alt + S", desc: "Submit" },
   { key: "Alt + A", desc: "Add another (on success)" },
   { key: "Alt + D", desc: "Done (on success)" },

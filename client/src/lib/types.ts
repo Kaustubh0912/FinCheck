@@ -10,18 +10,6 @@ export interface User {
   monthlyBudget?: number | null;
 }
 
-export interface Split {
-  id: string;
-  transactionId: string;
-  totalAmount: number;      // minor units
-  myShare: number;          // minor units
-  splitNote: string;
-  settled: boolean;
-  settledAmount: number;    // minor units
-  createdAt: string;
-  transaction?: Transaction; // populated
-}
-
 export interface Account {
   id: string;
   name: string;

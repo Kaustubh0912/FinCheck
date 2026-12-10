@@ -4,7 +4,6 @@ import { SmartDateInput } from "./SmartDateInput";
 import { Icon } from "../lib/icons";
 import { useTransactionForm } from "./transaction-form/useTransactionForm";
 import { AccountPicker } from "./transaction-form/AccountPicker";
-import { SplitOptionsSection } from "./transaction-form/SplitOptionsSection";
 import { useAuth } from "../auth/AuthContext";
 import { currencySymbol } from "../lib/format";
 import { resolveThemeColor } from "../lib/colors";
@@ -17,11 +16,10 @@ interface Props {
   editing?: Transaction;
 }
 
-const TYPES: { key: TxnType | "split"; label: string; icon: string }[] = [
+const TYPES: { key: TxnType; label: string; icon: string }[] = [
   { key: "expense", label: "Expense", icon: "arrow-up" },
   { key: "income", label: "Income", icon: "arrow-down" },
   { key: "transfer", label: "Transfer", icon: "arrow-right-arrow-left" },
-  { key: "split", label: "Split", icon: "scissors" },
 ];
 
 export function AddTransactionSheet({ open, onClose, editing }: Props) {
@@ -31,9 +29,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
   const {
     type,
     amount,
-    myShare,
-    splitMode,
-    numPeople,
     fromAccountId,
     toAccountId,
     categoryId,
@@ -42,8 +37,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
     excludeFromBudget,
     error,
     savedMessage,
-    setSplitMode,
-    setNumPeople,
     setFromAccountId,
     setToAccountId,
     setCategoryId,
@@ -52,7 +45,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
     setExcludeFromBudget,
     changeType,
     changeAmount,
-    changeMyShare,
     liveAccounts,
     catsForType,
     isSaving,
@@ -122,19 +114,6 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
           </div>
 
           <div className="txn-fields">
-            {type === "split" && (
-              <SplitOptionsSection
-                splitMode={splitMode}
-                onSplitModeChange={setSplitMode}
-                numPeople={numPeople}
-                onNumPeopleChange={setNumPeople}
-                amount={amount}
-                myShare={myShare}
-                onMyShareChange={changeMyShare}
-                symbol={symbol}
-              />
-            )}
-
             {liveAccounts.length === 0 ? (
               <p className="txn-empty-hint">Add an account first (Accounts tab) so transactions have somewhere to go.</p>
             ) : (
@@ -193,7 +172,7 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
             />
           </div>
 
-          {(type === "expense" || type === "saving" || type === "split") && (
+          {(type === "expense" || type === "saving") && (
             <label className="txn-toggle">
               <div className="txn-toggle-text">
                 <span>Exclude from budget</span>

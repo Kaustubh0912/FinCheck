@@ -13,7 +13,7 @@ import {
   faBoxArchive, faRightFromBracket, faMoon, faSun, faDownload, faPencil,
   faChevronLeft, faChevronRight, faChevronDown, faCheck, faArrowTrendUp, faArrowTrendDown, faIndianRupeeSign,
   faMagnifyingGlass, faLock, faGripVertical, faMinus, faCircleCheck, faCircleXmark,
-  faArrowUp, faArrowDown, faScissors, faEquals, faSliders, faKeyboard,
+  faArrowUp, faArrowDown, faSliders, faKeyboard,
   faRotateRight, faTriangleExclamation, faCircleExclamation, faCircleInfo,
 } from "@fortawesome/free-solid-svg-icons";
 
@@ -40,7 +40,7 @@ const ICONS: Record<string, IconDefinition> = {
   "circle-check": faCircleCheck, "circle-xmark": faCircleXmark,
   warning: faTriangleExclamation, "alert-circle": faCircleExclamation, info: faCircleInfo,
   "arrow-up": faArrowUp, "arrow-down": faArrowDown, "arrow-right-arrow-left": faArrowRightArrowLeft,
-  scissors: faScissors, equals: faEquals, sliders: faSliders, keyboard: faKeyboard,
+  sliders: faSliders, keyboard: faKeyboard,
   rotate: faRotateRight, refresh: faRotateRight,
 };
 /* eslint-disable react-refresh/only-export-components */

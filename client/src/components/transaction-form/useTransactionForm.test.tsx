@@ -18,7 +18,6 @@ const mocks = vi.hoisted(() => ({
   ],
   save: vi.fn(),
   remove: vi.fn(),
-  split: vi.fn(),
 }));
 
 vi.mock("../../api/hooks", () => ({
@@ -26,7 +25,6 @@ vi.mock("../../api/hooks", () => ({
   useCategories: () => ({ data: mocks.categories }),
   useSaveTransaction: () => ({ isPending: false, mutate: mocks.save }),
   useDeleteTransaction: () => ({ isPending: false, mutate: mocks.remove }),
-  useCreateSplit: () => ({ isPending: false, mutate: mocks.split }),
 }));
 
 type MutationCallbacks = { onSuccess?: () => void; onError?: (error: unknown) => void };
@@ -36,7 +34,6 @@ afterEach(() => {
   vi.clearAllMocks();
   mocks.save.mockReset();
   mocks.remove.mockReset();
-  mocks.split.mockReset();
 });
 
 describe("useTransactionForm", () => {
@@ -56,11 +53,9 @@ describe("useTransactionForm", () => {
     const { result } = renderHook(() => useTransactionForm({ open: true, onClose: vi.fn() }));
     act(() => {
       result.current.changeAmount("$12.3.4");
-      result.current.changeMyShare("6a.5.0");
       result.current.setCategoryId("food");
     });
     expect(result.current.amount).toBe("12.34");
-    expect(result.current.myShare).toBe("6.50");
 
     act(() => result.current.changeType("income"));
     expect(result.current.type).toBe("income");
@@ -126,35 +121,7 @@ describe("useTransactionForm", () => {
     expect(result.current.error).toBe("offline");
   });
 
-  it("validates split shares and creates a split with an equal-share calculation", () => {
-    const onClose = vi.fn();
-    const { result } = renderHook(() => useTransactionForm({ open: true, onClose }));
-    act(() => {
-      result.current.changeType("split");
-      result.current.changeAmount("20");
-    });
-    act(() => result.current.submit(submitEvent()));
-    expect(result.current.error).toBe("Enter your share.");
-
-    act(() => {
-      result.current.setSplitMode("equal");
-      result.current.setNumPeople(3);
-      result.current.setCategoryId("food");
-      result.current.setNote("  dinner  ");
-      result.current.setExcludeFromBudget(true);
-    });
-    act(() => result.current.submit(submitEvent()));
-    expect(mocks.split).toHaveBeenCalledWith(expect.objectContaining({
-      totalAmount: 20, myShare: 6.67, fromAccountId: "checking", categoryId: "food",
-      note: "dinner", excludeFromBudget: true,
-    }), expect.any(Object));
-    const callbacks = mocks.split.mock.calls[0]?.[1] as MutationCallbacks;
-    act(() => callbacks.onSuccess?.());
-    expect(onClose).toHaveBeenCalledOnce();
-    expect(result.current.savedMessage).toBe("Split added");
-  });
-
-  it("rejects excessive split shares and removes the currently edited transaction", () => {
+  it("hydrates an edited transaction and removes it on delete", () => {
     const onClose = vi.fn();
     const editing = {
       id: "txn-1", type: "expense", amount: 1000, date: "2026-01-02T00:00:00.000Z", note: "Old note",
@@ -165,13 +132,6 @@ describe("useTransactionForm", () => {
 
     expect(result.current.amount).toBe("10");
     expect(result.current.note).toBe("Old note");
-    act(() => {
-      result.current.changeType("split");
-      result.current.changeAmount("10");
-    });
-    act(() => result.current.changeMyShare("11"));
-    act(() => result.current.submit(submitEvent()));
-    expect(result.current.error).toBe("Your share cannot be greater than the total amount.");
 
     act(() => result.current.remove());
     expect(mocks.remove).toHaveBeenCalledWith("txn-1", expect.any(Object));

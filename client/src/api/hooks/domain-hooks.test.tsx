@@ -6,7 +6,6 @@ import type { Account, Category } from "../../lib/types";
 import { api } from "../client";
 import { useAccounts, useDeleteAccount, useReorderAccounts, useSaveAccount } from "./accounts";
 import { useCategories, useDeleteCategory, useSaveCategory } from "./categories";
-import { useSplits, useCreateSplit, useRepaySplit } from "./splits";
 import { useSummary } from "./summary";
 import { useDeleteTransaction, useSaveTransaction, useTransactions } from "./transactions";
 
@@ -121,48 +120,6 @@ describe("account reorder hook", () => {
 
     expect(queryClient.getQueryData(["accounts"])).toEqual([account]);
     expect(api.patch).toHaveBeenCalledWith("/accounts/reorder", { updates: [{ id: "account-1", order: 3 }] });
-  });
-});
-
-describe("split hooks", () => {
-  it("passes settled filters only when they are provided", async () => {
-    vi.mocked(api.get)
-      .mockResolvedValueOnce({ data: [] } as never)
-      .mockResolvedValueOnce({ data: [] } as never);
-    const all = setupHook(() => useSplits());
-    await waitFor(() => expect(all.result.current.data).toEqual([]));
-    const settled = setupHook(() => useSplits(true));
-    await waitFor(() => expect(settled.result.current.data).toEqual([]));
-
-    expect(api.get).toHaveBeenNthCalledWith(1, "/splits", { params: undefined });
-    expect(api.get).toHaveBeenNthCalledWith(2, "/splits", { params: { settled: true } });
-  });
-
-  it("creates a split and repays one while refreshing money and split data", async () => {
-    vi.mocked(api.post)
-      .mockResolvedValueOnce({ data: { id: "split-1" } } as never)
-      .mockResolvedValueOnce({ data: { id: "split-1", settled: true } } as never);
-    const create = setupHook(() => useCreateSplit());
-    const createInvalidate = vi.spyOn(create.queryClient, "invalidateQueries");
-    await act(async () => {
-      await create.result.current.mutateAsync({ totalAmount: 1200, myShare: 600, fromAccountId: "account-1", note: "Lunch" });
-    });
-    expect(api.post).toHaveBeenNthCalledWith(1, "/splits", { totalAmount: 1200, myShare: 600, fromAccountId: "account-1", note: "Lunch" });
-    expect(createInvalidate).toHaveBeenCalledWith({ queryKey: ["splits"] });
-    expect(createInvalidate).toHaveBeenCalledWith({ queryKey: ["transactions"] });
-    expect(createInvalidate).toHaveBeenCalledWith({ queryKey: ["accounts"] });
-    expect(createInvalidate).toHaveBeenCalledWith({ queryKey: ["summary"] });
-
-    const repay = setupHook(() => useRepaySplit());
-    const repayInvalidate = vi.spyOn(repay.queryClient, "invalidateQueries");
-    await act(async () => {
-      await repay.result.current.mutateAsync({ id: "split-1", amount: 600, toAccountId: "account-2" });
-    });
-    expect(api.post).toHaveBeenNthCalledWith(2, "/splits/split-1/repay", { amount: 600, toAccountId: "account-2" });
-    expect(repayInvalidate).toHaveBeenCalledWith({ queryKey: ["splits"] });
-    expect(repayInvalidate).toHaveBeenCalledWith({ queryKey: ["transactions"] });
-    expect(repayInvalidate).toHaveBeenCalledWith({ queryKey: ["accounts"] });
-    expect(repayInvalidate).toHaveBeenCalledWith({ queryKey: ["summary"] });
   });
 });
 

@@ -77,7 +77,7 @@ export function Settings() {
         <section className="card">
           <h2 className="card-title">Security</h2>
           <div className="field">
-            <p className="muted" style={{ fontSize: "0.88rem" }}>
+            <p className="muted card-desc">
               Keep your account secure by maintaining a strong password.
             </p>
             <div>

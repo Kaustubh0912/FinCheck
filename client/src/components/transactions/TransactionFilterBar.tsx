@@ -11,7 +11,6 @@ const TYPE_FILTERS: { key: TxnType | "all"; label: string }[] = [
   { key: "income", label: "Income" },
   { key: "transfer", label: "Transfer" },
   { key: "saving", label: "Saving" },
-  { key: "reimbursement", label: "Reimburse" },
 ];
 
 const DATE_PRESET_OPTIONS: DropdownOption[] = [

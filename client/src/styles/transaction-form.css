@@ -49,7 +49,6 @@
 .txn-type-bar.accent-expense .txn-type-btn.active { color: var(--expense); }
 .txn-type-bar.accent-income  .txn-type-btn.active { color: var(--income); }
 .txn-type-bar.accent-transfer .txn-type-btn.active { color: var(--transfer); }
-.txn-type-bar.accent-split   .txn-type-btn.active { color: var(--ink); }
 
 /* -- Amount block -- */
 .txn-amount-block {
@@ -82,123 +81,6 @@
   caret-color: var(--accent);
 }
 .txn-amount-input::placeholder { color: var(--faint); }
-
-/* -- Sections (generic vertical group) -- */
-.txn-section {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* -- Split toggle -- */
-.txn-split-toggle {
-  display: flex;
-  gap: 8px;
-}
-.txn-split-toggle button {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 0.84rem;
-  font-weight: 600;
-  transition: all 0.15s ease;
-}
-.txn-split-toggle button svg { font-size: 0.85em; }
-.txn-split-toggle button.active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* -- Stepper (people count) -- */
-.txn-stepper-field { display: flex; flex-direction: column; gap: 10px; }
-.txn-stepper {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.txn-stepper-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.9rem;
-  display: grid;
-  place-content: center;
-  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
-}
-.txn-stepper-btn:active:not(:disabled) {
-  transform: scale(0.92);
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-.txn-stepper-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-.txn-stepper-count {
-  font-family: var(--serif);
-  font-feature-settings: "tnum" 1;
-  font-size: 1.6rem;
-  font-weight: 500;
-  min-width: 36px;
-  text-align: center;
-  color: var(--ink);
-}
-.txn-share-badge {
-  font-family: var(--serif);
-  font-size: 1rem;
-  color: var(--accent);
-  font-weight: 500;
-  padding: 6px 14px;
-  background: var(--accent-soft);
-  border-radius: 999px;
-  display: inline-block;
-  width: fit-content;
-}
-
-/* -- My-share input (unequal split) -- */
-.txn-my-share { display: flex; flex-direction: column; gap: 8px; }
-.txn-share-input-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 11px;
-  padding: 10px 14px;
-  background: var(--field);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-.txn-share-input-row:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-.txn-share-symbol {
-  font-family: var(--serif);
-  font-size: 1.1rem;
-  color: var(--muted);
-}
-.txn-share-input-row input {
-  border: none;
-  background: none;
-  outline: none;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-feature-settings: "tnum" 1;
-  font-size: 1.25rem;
-  font-weight: 500;
-  width: 100%;
-}
-.txn-share-input-row input::placeholder { color: var(--faint); }
 
 /* -- Transfer row -- */
 .txn-transfer-row {

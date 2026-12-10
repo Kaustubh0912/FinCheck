@@ -45,16 +45,11 @@ export function useKeyboardNav({ onAddTransaction, onToggleShortcuts }: Keyboard
           break;
         case "Digit4":
         case "Numpad4":
-          navigate("/splits");
+          navigate("/accounts");
           handled = true;
           break;
         case "Digit5":
         case "Numpad5":
-          navigate("/accounts");
-          handled = true;
-          break;
-        case "Digit6":
-        case "Numpad6":
           navigate("/settings");
           handled = true;
           break;

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   useAccounts,
   useCategories,
-  useCreateSplit,
   useDeleteTransaction,
   useSaveTransaction,
 } from "../../api/hooks";
@@ -33,16 +32,12 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
   const { data: categories = [] } = useCategories();
   const saveTxn = useSaveTransaction();
   const deleteTxn = useDeleteTransaction();
-  const createSplit = useCreateSplit();
 
-  const isSaving = saveTxn.isPending || createSplit.isPending;
+  const isSaving = saveTxn.isPending;
   const delayedSavePending = useDelayedPending(isSaving);
 
-  const [type, setType] = useState<TxnType | "split">("expense");
+  const [type, setType] = useState<TxnType>("expense");
   const [amount, setAmount] = useState("");
-  const [myShare, setMyShare] = useState("");
-  const [splitMode, setSplitMode] = useState<"equal" | "unequal">("unequal");
-  const [numPeople, setNumPeople] = useState(2);
   const [fromAccountId, setFromAccountId] = useState("");
   const [toAccountId, setToAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
@@ -66,7 +61,7 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
   const hasAccount =
     type === "income" || type === "reimbursement"
       ? !!toAccountId
-      : type === "expense" || type === "saving" || type === "split"
+      : type === "expense" || type === "saving"
       ? !!fromAccountId
       : type === "transfer"
       ? !!fromAccountId && !!toAccountId && fromAccountId !== toAccountId
@@ -87,7 +82,6 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
     if (editing) {
       setType(editing.type);
       setAmount(String(editing.amount / 100));
-      setMyShare("");
       setFromAccountId(editing.fromAccountId ?? "");
       setToAccountId(editing.toAccountId ?? "");
       setCategoryId(editing.categoryId ?? "");
@@ -97,9 +91,6 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
     } else {
       setType("expense");
       setAmount("");
-      setMyShare("");
-      setSplitMode("unequal");
-      setNumPeople(2);
       setFromAccountId(liveAccounts[0]?.id ?? "");
       setToAccountId(liveAccounts[1]?.id ?? "");
       setCategoryId("");
@@ -118,7 +109,7 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
   }, [savedMessage]);
 
   function handleSaved() {
-    setSavedMessage(editing ? "Changes saved" : type === "split" ? "Split added" : "Transaction added");
+    setSavedMessage(editing ? "Changes saved" : "Transaction added");
     onClose();
   }
 
@@ -128,35 +119,6 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
     setError("");
     const value = Number(amount);
     if (!value || value <= 0) return setError("Enter an amount greater than zero.");
-
-    if (type === "split") {
-      let shareValue: number;
-      if (splitMode === "equal") {
-        shareValue = Math.round((value / numPeople) * 100) / 100;
-      } else {
-        shareValue = Number(myShare);
-        if (myShare.trim() === "" || isNaN(shareValue) || shareValue < 0) return setError("Enter your share.");
-      }
-      if (shareValue > value) return setError("Your share cannot be greater than the total amount.");
-      if (!fromAccountId) return setError("Choose the account to take money from.");
-
-      createSplit.mutate(
-        {
-          totalAmount: value,
-          myShare: shareValue,
-          fromAccountId,
-          categoryId: categoryId || null,
-          note: note.trim(),
-          date: new Date(date + "T12:00:00").toISOString(),
-          excludeFromBudget,
-        },
-        {
-          onSuccess: handleSaved,
-          onError: (requestError: unknown) => setError(errMessage(requestError)),
-        }
-      );
-      return;
-    }
 
     if (type !== "income" && !fromAccountId) return setError("Choose the account to take money from.");
     if (type !== "expense" && !toAccountId) return setError("Choose the account to add money to.");
@@ -189,7 +151,7 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
     });
   }
 
-  function changeType(nextType: TxnType | "split") {
+  function changeType(nextType: TxnType) {
     setType(nextType);
     setCategoryId("");
   }
@@ -197,9 +159,6 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
   return {
     type,
     amount,
-    myShare,
-    splitMode,
-    numPeople,
     fromAccountId,
     toAccountId,
     categoryId,
@@ -208,8 +167,6 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
     excludeFromBudget,
     error,
     savedMessage,
-    setSplitMode,
-    setNumPeople,
     setFromAccountId,
     setToAccountId,
     setCategoryId,
@@ -218,7 +175,6 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
     setExcludeFromBudget,
     changeType,
     changeAmount: (value: string) => setAmount(sanitizeDecimalInput(value)),
-    changeMyShare: (value: string) => setMyShare(sanitizeDecimalInput(value)),
     liveAccounts,
     catsForType,
     isSaving,
