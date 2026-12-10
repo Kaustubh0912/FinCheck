@@ -15,7 +15,7 @@
 
 /* ===== Desktop (left rail + multi-column) ===== */
 @media (min-width: 960px) {
-  .pillnav { display: none; }
+  .mobile-nav-wrap, .pillnav { display: none; }
 
   .sidenav {
     display: flex;

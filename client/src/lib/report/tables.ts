@@ -1,5 +1,5 @@
 import autoTable from "jspdf-autotable";
-import type { Split, Summary, Transaction } from "../types";
+import type { Summary, Transaction } from "../types";
 import type { ReportContext } from "./context";
 import { accountText, cap, EXP, fmtDate, INC, INK, LINE, money, MUTED, truncate } from "./format";
 
@@ -53,48 +53,6 @@ export function drawInvestmentsTable(
       if (data.section === "foot" && data.column.index === 1) {
         data.cell.styles.halign = "right";
         data.cell.styles.font = "times";
-      }
-    },
-  });
-  ctx.advanceAfterAutoTable(36);
-}
-
-export function drawSplitsTable(ctx: ReportContext, splits: Split[], periodLabel: string) {
-  if (splits.length === 0) return;
-
-  const { doc, margin: M, currency: cur, headStyles, baseBody } = ctx;
-  ctx.checkPageBreak(120);
-  ctx.sectionTitle(`Group Splits — ${periodLabel}`);
-  autoTable(doc, {
-    startY: ctx.y,
-    margin: { left: M, right: M },
-    theme: "plain",
-    head: [["Date", "Note", "Total", "Your Share", "Settled", "Status"]],
-    body: splits.map((s) => [
-      fmtDate(s.createdAt),
-      truncate(s.splitNote || "Untitled Split", 25),
-      money(s.totalAmount, cur),
-      money(s.myShare, cur),
-      money(s.settledAmount, cur),
-      s.settled ? "Settled" : "Pending",
-    ]),
-    headStyles,
-    bodyStyles: { ...baseBody, fontSize: 9 },
-    columnStyles: {
-      0: { cellWidth: 60, textColor: MUTED },
-      2: { halign: "right", font: "times", fontStyle: "bold" },
-      3: { halign: "right", font: "times", fontStyle: "bold" },
-      4: { halign: "right", font: "times", fontStyle: "bold" },
-      5: { halign: "right", fontStyle: "bold" },
-    },
-    didParseCell: (data) => {
-      if (data.section === "body" && data.column.index === 5) {
-        const s = splits[data.row.index];
-        if (s?.settled) data.cell.styles.textColor = INC;
-        else data.cell.styles.textColor = EXP;
-      }
-      if (data.section === "head" && [2, 3, 4, 5].includes(data.column.index)) {
-        data.cell.styles.halign = "right";
       }
     },
   });

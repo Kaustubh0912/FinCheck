@@ -55,7 +55,7 @@ export function Accounts() {
         <span className="networth-value">{formatMoney(total, currency)}</span>
       </section>
 
-      <div className="type-toggle" style={{ marginTop: 8 }}>
+      <div className="type-toggle">
         <button className={view === "balances" ? "active" : ""} onClick={() => setView("balances")}>
           Balances
         </button>

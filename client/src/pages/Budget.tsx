@@ -24,13 +24,14 @@ export function Budget() {
 
   return (
     <div className="page budget">
-      <header className="page-head" style={{ marginBottom: 16 }}>
+      <header className="page-head">
         <div>
+          <p className="hello">Monthly pacing</p>
           <h1>Budget</h1>
         </div>
       </header>
 
-      <div className="month-switch-wrap" style={{ marginBottom: 24 }}>
+      <div className="month-switch-wrap">
         <div className="month-switch">
           <button className="icon-btn" onClick={() => shiftMonth(-1)} aria-label="Previous month">
             <Icon name="chevron-left" />
