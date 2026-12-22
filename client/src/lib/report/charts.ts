@@ -6,7 +6,7 @@ export function drawSavingsGoals(ctx: ReportContext, summary: Summary) {
   const goals = summary.accounts.filter((a) => !a.archived && a.type === "savings" && (a.goalTarget || 0) > 0);
   if (goals.length === 0) return;
 
-  const { doc, pageW, margin: M, currency: cur } = ctx;
+  const { doc, pageW, margin: M } = ctx;
   ctx.checkPageBreak(100);
   ctx.sectionTitle("Savings Goals");
 
@@ -30,7 +30,7 @@ export function drawSavingsGoals(ctx: ReportContext, summary: Summary) {
     doc.setFont("times", "bold");
     doc.setFontSize(10);
     doc.setTextColor(...INK);
-    doc.text(`${money(balance, cur)} of ${money(target, cur)}`, pageW - M, labelY, { align: "right" });
+    doc.text(`${money(balance)} of ${money(target)}`, pageW - M, labelY, { align: "right" });
 
     ctx.y += 10;
 
@@ -52,7 +52,7 @@ export function drawSavingsGoals(ctx: ReportContext, summary: Summary) {
 export function drawCategorySpending(ctx: ReportContext, summary: Summary) {
   if (summary.expense <= 0 || !summary.byCategory.length) return;
 
-  const { doc, pageW, margin: M, currency: cur } = ctx;
+  const { doc, pageW, margin: M } = ctx;
   ctx.checkPageBreak(120);
   ctx.sectionTitle("Spending by Category");
 
@@ -86,7 +86,7 @@ export function drawCategorySpending(ctx: ReportContext, summary: Summary) {
     doc.setFont("times", "bold");
     doc.setFontSize(10);
     doc.setTextColor(...INK);
-    doc.text(money(c.amount, cur), pageW - M, ctx.y + 7, { align: "right" });
+    doc.text(money(c.amount), pageW - M, ctx.y + 7, { align: "right" });
 
     ctx.y += 24;
   });

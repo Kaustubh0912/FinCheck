@@ -6,7 +6,7 @@ import { drawCategorySpending, drawSavingsGoals } from "./report/charts";
 import { drawInvestmentsTable, drawPageFooters, drawTransactionLedger } from "./report/tables";
 
 export interface ReportOptions {
-  user: { name: string; currency: string; monthlyBudget?: number | null };
+  user: { name: string; monthlyBudget?: number | null };
   summary: Summary;
   transactions: Transaction[];
   periodLabel: string;
@@ -14,9 +14,8 @@ export interface ReportOptions {
 
 export function buildReportDoc(opts: ReportOptions): jsPDF {
   const { user, summary, transactions, periodLabel } = opts;
-  const cur = user.currency || "INR";
-  const generatedAt = new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
-  const ctx = createReportContext(cur);
+  const generatedAt = new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  const ctx = createReportContext();
 
   drawMasthead(ctx, user.name, periodLabel, generatedAt);
   drawSummaryMetrics(ctx, summary);

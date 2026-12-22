@@ -4,11 +4,9 @@ import type { Transaction } from "../lib/types";
 
 export function TransactionItem({
   txn,
-  currency,
   onClick,
 }: {
   txn: Transaction;
-  currency: string;
   onClick?: () => void;
 }) {
   const isTransfer = txn.type === "transfer";
@@ -16,27 +14,41 @@ export function TransactionItem({
   const isIncome = txn.type === "income";
   const isReimbursement = txn.type === "reimbursement";
 
-  const iconName = isSaving ? "piggy" : (isTransfer || isReimbursement) ? "transfer" : txn.category?.icon ?? (isIncome ? "sack" : "tag");
+  const iconName = isSaving
+    ? "piggy"
+    : isTransfer || isReimbursement
+      ? "transfer"
+      : txn.category?.icon ?? (isIncome ? "sack" : "tag");
   const title =
     txn.note ||
-    (isSaving ? "Saving" : isTransfer ? "Transfer" : isReimbursement ? "Reimbursement" : txn.category?.name ?? (isIncome ? "Income" : "Expense"));
+    (isSaving
+      ? "Saving"
+      : isTransfer
+        ? "Transfer"
+        : isReimbursement
+          ? "Reimbursement"
+          : txn.category?.name ?? (isIncome ? "Income" : "Expense"));
 
-  const subtitle = (isTransfer || isSaving) ? (
+  const subtitle = isTransfer || isSaving ? (
     <>
       {txn.fromAccount?.name ?? "?"} <Icon name="arrow-right" /> {txn.toAccount?.name ?? "?"}
     </>
-  ) : (isIncome || isReimbursement) ? (
+  ) : isIncome || isReimbursement ? (
     `to ${txn.toAccount?.name ?? "?"}`
   ) : (
     `from ${txn.fromAccount?.name ?? "?"}`
   );
 
-  const sign = isIncome ? "+" : (isTransfer || isSaving || isReimbursement) ? "" : "−";
-  const amountClass = isIncome ? "amt-income" : (isTransfer || isSaving || isReimbursement) ? "amt-transfer" : "amt-expense";
+  const sign = isIncome ? "+" : isTransfer || isSaving || isReimbursement ? "" : "−";
+  const amountClass = isIncome
+    ? "amt-income"
+    : isTransfer || isSaving || isReimbursement
+      ? "amt-transfer"
+      : "amt-expense";
 
   return (
-    <button className="txn" onClick={onClick}>
-      <span className={`txn-icon ${amountClass}-bg`}>
+    <button type="button" className="txn" onClick={onClick}>
+      <span className={`txn-icon ${amountClass}-bg`} aria-hidden="true">
         <Icon name={iconName} />
       </span>
       <span className="txn-main">
@@ -52,7 +64,7 @@ export function TransactionItem({
       </span>
       <span className={`txn-amount ${amountClass}`}>
         {sign}
-        {formatMoney(txn.amount, currency)}
+        {formatMoney(txn.amount)}
       </span>
     </button>
   );

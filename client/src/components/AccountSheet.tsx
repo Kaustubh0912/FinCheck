@@ -1,5 +1,4 @@
 import { Sheet } from "./Sheet";
-import { useAuth } from "../auth/AuthContext";
 import { currencySymbol } from "../lib/format";
 import { Icon } from "../lib/icons";
 import type { Account, AccountType } from "../lib/types";
@@ -18,8 +17,7 @@ const TYPES: { key: AccountType; label: string; icon: string }[] = [
 ];
 
 export function AccountSheet({ open, onClose, editing }: { open: boolean; onClose: () => void; editing?: Account }) {
-  const { user } = useAuth();
-  const symbol = currencySymbol(user?.currency);
+  const symbol = currencySymbol();
   const {
     name,
     setName,

@@ -4,7 +4,6 @@ import { Icon } from "../lib/icons";
 import { useAccounts, useSaveTransaction } from "../api/hooks";
 import { currencySymbol, formatMoney } from "../lib/format";
 import { resolveThemeColor } from "../lib/colors";
-import { useAuth } from "../auth/AuthContext";
 import { errMessage } from "../api/client";
 import type { Account } from "../lib/types";
 import { useDelayedPending } from "../lib/useDelayedPending";
@@ -17,8 +16,7 @@ interface Props {
 }
 
 export function GoalActionSheet({ open, onClose, goal, mode }: Props) {
-  const { user } = useAuth();
-  const symbol = currencySymbol(user?.currency);
+  const symbol = currencySymbol();
   const { data: accounts = [] } = useAccounts();
   const saveTxn = useSaveTransaction();
   const delayedSavePending = useDelayedPending(saveTxn.isPending);
@@ -131,7 +129,7 @@ export function GoalActionSheet({ open, onClose, goal, mode }: Props) {
               style={sourceAccountId === a.id ? { borderColor: resolveThemeColor(a.color), color: resolveThemeColor(a.color) } : undefined}
               onClick={() => setSourceAccountId(a.id)}
             >
-              <Icon name={a.icon} /> {a.name} ({formatMoney(a.balance, user?.currency || "INR")})
+              <Icon name={a.icon} /> {a.name} ({formatMoney(a.balance)})
             </button>
           ))}
         </div>

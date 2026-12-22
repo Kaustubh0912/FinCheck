@@ -6,7 +6,6 @@ export interface ReportContext {
   pageW: number;
   pageH: number;
   margin: number;
-  currency: string;
   y: number;
   headStyles: {
     font: string;
@@ -29,7 +28,7 @@ export interface ReportContext {
   advanceAfterAutoTable: (gap?: number) => void;
 }
 
-export function createReportContext(currency: string): ReportContext {
+export function createReportContext(): ReportContext {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -40,7 +39,6 @@ export function createReportContext(currency: string): ReportContext {
     pageW,
     pageH,
     margin,
-    currency,
     y: 58,
     headStyles: {
       font: "helvetica",

@@ -7,7 +7,6 @@ import type { DragIndicatorState } from "./useAccountReorder";
 
 interface AccountRowCardProps {
   account: Account;
-  currency: string;
   dragState: DragIndicatorState;
   onEdit: (account: Account) => void;
   onDragStart: (event: DragEvent, id: string) => void;
@@ -17,7 +16,6 @@ interface AccountRowCardProps {
 
 export function AccountRowCard({
   account,
-  currency,
   dragState,
   onEdit,
   onDragStart,
@@ -25,32 +23,29 @@ export function AccountRowCard({
   onDragEnd,
 }: AccountRowCardProps) {
   const color = resolveThemeColor(account.color);
+  const classes = [
+    "account-drag-row",
+    dragState.isDragged ? "dragging" : "",
+    dragState.dropEdge === "top" ? "drop-top" : "",
+    dragState.dropEdge === "bottom" ? "drop-bottom" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div
+      className={classes}
       draggable
       onDragStart={(event) => onDragStart(event, account.id)}
       onDragOver={(event) => onDragOver(event, account.id)}
       onDragEnd={onDragEnd}
-      style={{
-        opacity: dragState.isDragged ? 0.5 : 1,
-        borderTop: dragState.dropEdge === "top" ? "2px solid var(--accent)" : "none",
-        borderBottom: dragState.dropEdge === "bottom" ? "2px solid var(--accent)" : "none",
-        position: "relative",
-        display: "flex",
-        alignItems: "center",
-        cursor: "grab",
-      }}
     >
-      <button
-        className="account-card"
-        onClick={() => onEdit(account)}
-        style={{ flex: 1, borderBottom: "none", paddingRight: 0 }}
-      >
+      <button type="button" className="account-card" onClick={() => onEdit(account)}>
         <span
           className="account-icon"
+          aria-hidden="true"
           style={{
-            background: `color-mix(in srgb, ${color} 13%, transparent)`,
+            background: `color-mix(in srgb, ${color} 14%, transparent)`,
             color,
           }}
         >
@@ -61,10 +56,10 @@ export function AccountRowCard({
           <span className="account-type">{account.type}</span>
         </span>
         <span className={`account-balance ${account.balance < 0 ? "amt-expense" : ""}`}>
-          {formatMoney(account.balance, currency)}
+          {formatMoney(account.balance)}
         </span>
       </button>
-      <div style={{ padding: "16px 8px 16px 12px", color: "var(--faint)" }}>
+      <div className="account-grip" aria-hidden="true">
         <Icon name="grip-vertical" />
       </div>
     </div>

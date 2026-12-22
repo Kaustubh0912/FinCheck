@@ -21,7 +21,6 @@ export function evaluateAffordability(params: {
   expense: number;
   todayExpense: number;
   netWorth: number;
-  currency: string;
   now?: Date;
 }): AffordabilityResult {
   const {
@@ -30,7 +29,6 @@ export function evaluateAffordability(params: {
     expense,
     todayExpense,
     netWorth,
-    currency,
     now = new Date(),
   } = params;
 
@@ -72,8 +70,8 @@ export function evaluateAffordability(params: {
     label: "Today's headroom",
     value:
       newLeftToday >= 0
-        ? `${formatMoney(newLeftToday, currency)} left for today`
-        : `${formatMoney(Math.abs(newLeftToday), currency)} over today's limit`,
+        ? `${formatMoney(newLeftToday)} left for today`
+        : `${formatMoney(Math.abs(newLeftToday))} over today's limit`,
     status: r1Status,
     pill: r1Status === "green" ? "GOOD" : "OVER",
   };
@@ -84,8 +82,8 @@ export function evaluateAffordability(params: {
     label: "Monthly budget",
     value:
       newMonthLeft >= 0
-        ? `${formatMoney(newMonthLeft, currency)} left for the month`
-        : `${formatMoney(Math.abs(newMonthLeft), currency)} over monthly budget`,
+        ? `${formatMoney(newMonthLeft)} left for the month`
+        : `${formatMoney(Math.abs(newMonthLeft))} over monthly budget`,
     detail: `${pctMonthlyBudget.toFixed(1)}% of monthly budget`,
     status: r2Status,
     pill: r2Status === "green" ? "GOOD" : r2Status === "amber" ? "LOW" : "OVER",
@@ -101,12 +99,12 @@ export function evaluateAffordability(params: {
     label: "Ripple on remaining days",
     value:
       diffDaily === 0
-        ? `Daily allowance stays at ${formatMoney(todaysBudget, currency)}`
-        : `Daily allowance ${isIncrease ? "increases" : "drops"} from ${formatMoney(todaysBudget, currency)} to ${formatMoney(newDailyBudget, currency)}`,
+        ? `Daily allowance stays at ${formatMoney(todaysBudget)}`
+        : `Daily allowance ${isIncrease ? "increases" : "drops"} from ${formatMoney(todaysBudget)} to ${formatMoney(newDailyBudget)}`,
     detail:
       diffDaily === 0
         ? "No change"
-        : `${formatMoney(absDiffDaily, currency)} ${isIncrease ? "more" : "less"} per day`,
+        : `${formatMoney(absDiffDaily)} ${isIncrease ? "more" : "less"} per day`,
     status: r3Status,
     pill: r3Status === "green" ? "OKAY" : r3Status === "amber" ? "WARN" : "OUCH",
   };
@@ -116,7 +114,7 @@ export function evaluateAffordability(params: {
   const r4Status = pctNetWorth > 5 ? "red" : pctNetWorth >= 1 ? "amber" : "green";
   const row4: ConsequenceRow = {
     label: "Net worth impact",
-    value: `Balance ${formatMoney(netWorth, currency)} → ${formatMoney(newNetWorth, currency)}`,
+    value: `Balance ${formatMoney(netWorth)} → ${formatMoney(newNetWorth)}`,
     detail: `${pctNetWorth.toFixed(1)}% of total balance`,
     status: r4Status,
     pill: r4Status === "green" ? "SAFE" : r4Status === "amber" ? "NOTICE" : "HIGH",

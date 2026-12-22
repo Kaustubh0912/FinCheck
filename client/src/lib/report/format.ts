@@ -9,14 +9,16 @@ export const LINE: RGB = [214, 208, 193];
 export const INC: RGB = [44, 110, 73];
 export const EXP: RGB = [162, 59, 46];
 
-export function money(minor: number, currency: string): string {
-  return new Intl.NumberFormat(currency === "INR" ? "en-IN" : "en-US", {
-    style: "currency",
-    currency,
-    currencyDisplay: "code",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(minor / 100);
+const PDF_INR = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  currencyDisplay: "code",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export function money(minor: number): string {
+  return PDF_INR.format(minor / 100);
 }
 
 export function fmtDate(iso: string): string {

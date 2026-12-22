@@ -57,7 +57,10 @@ export function Settings() {
   return (
     <div className="page settings">
       <header className="page-head">
-        <h1>Settings</h1>
+        <div>
+          <p className="hello">Preferences &amp; exports</p>
+          <h1>Settings</h1>
+        </div>
       </header>
 
       <div className="settings-cards">
@@ -65,7 +68,6 @@ export function Settings() {
           name={name}
           onNameChange={setName}
           email={user?.email ?? ""}
-          currency={user?.currency}
           budgetInput={budgetInput}
           onBudgetInputChange={setBudgetInput}
           savingProfile={savingProfile}
@@ -74,31 +76,49 @@ export function Settings() {
           onSaveProfile={() => saveProfile()}
         />
 
-        <section className="card">
+        <section className="card card-panel">
+          <h2 className="card-title">Appearance</h2>
+          <div className="theme-toggle" role="group" aria-label="Appearance theme">
+            <button
+              type="button"
+              className={theme === "light" ? "active" : ""}
+              aria-pressed={theme === "light"}
+              onClick={() => setTheme("light")}
+            >
+              <Icon name="sun" /> Light
+            </button>
+            <button
+              type="button"
+              className={theme === "dark" ? "active" : ""}
+              aria-pressed={theme === "dark"}
+              onClick={() => setTheme("dark")}
+            >
+              <Icon name="moon" /> Dark
+            </button>
+          </div>
+        </section>
+
+        <section className="card card-panel">
           <h2 className="card-title">Security</h2>
           <div className="field">
             <p className="muted card-desc">
               Keep your account secure by maintaining a strong password.
             </p>
             <div>
-              <button className="btn btn-ghost" onClick={() => setPasswordSheetOpen(true)}>
+              <button type="button" className="btn btn-ghost" onClick={() => setPasswordSheetOpen(true)}>
                 <Icon name="lock" /> Change password
               </button>
             </div>
           </div>
         </section>
 
-        <section className="card">
-          <h2 className="card-title">Appearance</h2>
-          <div className="theme-toggle">
-            <button className={theme === "light" ? "active" : ""} onClick={() => setTheme("light")}>
-              <Icon name="sun" /> Light
-            </button>
-            <button className={theme === "dark" ? "active" : ""} onClick={() => setTheme("dark")}>
-              <Icon name="moon" /> Dark
-            </button>
-          </div>
-        </section>
+        <ReportSection
+          rangeText={reportRangeText}
+          onRangeChange={setReportRangeText}
+          reporting={reporting}
+          progressStep={reportProgressStep}
+          onDownload={downloadReport}
+        />
 
         <CategorySection
           title="Expense categories"
@@ -122,21 +142,13 @@ export function Settings() {
             onInstall={install}
           />
         )}
-
-        <ReportSection
-          rangeText={reportRangeText}
-          onRangeChange={setReportRangeText}
-          reporting={reporting}
-          progressStep={reportProgressStep}
-          onDownload={downloadReport}
-        />
       </div>
 
-      <button className="btn btn-ghost-danger full" onClick={logout}>
+      <button type="button" className="btn btn-ghost-danger full" onClick={logout}>
         <Icon name="logout" /> Log out
       </button>
 
-      <p className="muted center version">FinCheck · v0.1</p>
+      <p className="muted center version">FinCheck · v{__APP_VERSION__}</p>
 
       <CategorySheet open={catSheet} editing={editingCat} defaultKind={newKind} onClose={() => setCatSheet(false)} />
       <PasswordSheet

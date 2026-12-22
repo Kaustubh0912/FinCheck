@@ -20,10 +20,6 @@ vi.mock("./Sheet", () => ({
   }) => open ? <section aria-label={typeof title === "string" ? title : "Sheet"}>{children}{footer}</section> : null,
 }));
 
-vi.mock("../auth/AuthContext", () => ({
-  useAuth: () => ({ user: { currency: "INR" } }),
-}));
-
 vi.mock("../api/hooks", () => ({
   useAccounts: () => ({ data: [{
     id: "account-1", name: "Main account", type: "bank", archived: false,

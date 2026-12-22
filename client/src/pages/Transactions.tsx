@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useAuth } from "../auth/AuthContext";
 import {
   useAccounts,
   useCategories,
@@ -7,19 +6,20 @@ import {
 } from "../api/hooks";
 import { TransactionItem } from "../components/TransactionItem";
 import { AddTransactionSheet } from "../components/AddTransactionSheet";
+import { EmptyState } from "../components/EmptyState";
 import { TransactionFilterBar } from "../components/transactions/TransactionFilterBar";
 import { useTransactionFilters } from "../components/transactions/useTransactionFilters";
 import { currencySymbol, formatDayHeading, formatMoney } from "../lib/format";
+import { Icon } from "../lib/icons";
 import { calculateNetFlow, deduplicateTransactions, groupTransactionsByDay } from "../lib/transaction-list";
 import type { Transaction } from "../lib/types";
 
 export function Transactions() {
-  const { user } = useAuth();
-  const currency = user?.currency ?? "INR";
-  const symbol = currencySymbol(currency);
+  const symbol = currencySymbol();
   const { data: accounts = [] } = useAccounts();
   const { data: categories = [] } = useCategories();
   const [editing, setEditing] = useState<Transaction | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
 
   const {
     query,
@@ -48,6 +48,8 @@ export function Transactions() {
   const {
     data,
     isLoading,
+    isError,
+    refetch,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -72,9 +74,12 @@ export function Transactions() {
   const txnNoun = countForPlural === 1 ? "transaction" : "transactions";
 
   return (
-    <div className="page">
+    <div className="page activity">
       <header className="page-head">
-        <h1>Activity</h1>
+        <div>
+          <p className="hello">Complete ledger</p>
+          <h1>Activity</h1>
+        </div>
       </header>
 
       <TransactionFilterBar
@@ -107,7 +112,19 @@ export function Transactions() {
         onResetFilters={handleResetFilters}
       />
 
-      {hasAnyFilter && (
+      {isError && (
+        <div className="status-banner" role="alert">
+          <span className="status-banner-msg">
+            <Icon name="warning" />
+            <span>Could not load transactions right now.</span>
+          </span>
+          <button type="button" className="btn btn-pill sm" onClick={() => void refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {hasAnyFilter && !isError && (
         <div className="search-results-summary">
           <span className="search-results-count">
             Showing {txns.length}
@@ -122,47 +139,59 @@ export function Transactions() {
             >
               {hasNextPage ? "Loaded net: " : "Net: "}
               {loadedNet > 0 ? "+" : loadedNet < 0 ? "−" : ""}
-              {formatMoney(Math.abs(loadedNet), currency)}
+              {formatMoney(Math.abs(loadedNet))}
             </span>
           )}
         </div>
       )}
 
       {isLoading ? (
-        <div className="loading-dots-container">
-          <div className="loading-dots">
-            <span />
-            <span />
-            <span />
-          </div>
+        <div className="skeleton-stack" aria-busy="true" aria-label="Loading transactions">
+          <div className="skeleton-line md" />
+          <div className="skeleton-line md" />
+          <div className="skeleton-line md" />
+          <div className="skeleton-line md" />
         </div>
-      ) : groups.length === 0 ? (
-        <p className="muted center pad">
-          {hasAnyFilter
-            ? "No transactions match your search and filters."
-            : "No transactions yet. Tap the + button to add your first one."}
-        </p>
+      ) : groups.length === 0 && !isError ? (
+        hasAnyFilter ? (
+          <EmptyState
+            icon="search"
+            title="No matching transactions"
+            description="Try adjusting your search query, date window, or filters."
+            actionLabel="Clear filters"
+            onAction={handleResetFilters}
+          />
+        ) : (
+          <EmptyState
+            icon="activity"
+            title="No transactions yet"
+            description="Log your first income, expense, or transfer to build your activity ledger."
+            actionLabel="Add transaction"
+            onAction={() => setAddOpen(true)}
+          />
+        )
       ) : (
         <div className="fade-in">
           {groups.map(([day, items]) => {
             const dayTotal = calculateNetFlow(items);
             return (
               <section key={day} className="day-group">
-                <div className="day-head">
-                  <span>{formatDayHeading(day)}</span>
-                  {dayTotal !== 0 && (
-                    <span className={dayTotal > 0 ? "amt-income" : "amt-expense"}>
-                      {dayTotal > 0 ? "+" : "−"}
-                      {formatMoney(Math.abs(dayTotal), currency)}
-                    </span>
-                  )}
+                <div className="day-head-wrap">
+                  <div className="day-head">
+                    <span>{formatDayHeading(day)}</span>
+                    {dayTotal !== 0 && (
+                      <span className={dayTotal > 0 ? "amt-income" : "amt-expense"}>
+                        {dayTotal > 0 ? "+" : "−"}
+                        {formatMoney(Math.abs(dayTotal))}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="txn-list">
                   {items.map((t) => (
                     <TransactionItem
                       key={t.id}
                       txn={t}
-                      currency={currency}
                       onClick={() => setEditing(t)}
                     />
                   ))}
@@ -172,27 +201,17 @@ export function Transactions() {
           })}
 
           {hasNextPage && (
-            <div className="load-more-wrap" style={{ margin: "24px 0 32px", textAlign: "center" }}>
+            <div className="load-more-wrap">
               <button
                 type="button"
-                className="btn btn-ghost"
+                className="btn btn-ghost load-more-btn"
                 onClick={() => fetchNextPage()}
                 disabled={isFetchingNextPage}
-                style={{
-                  minWidth: "190px",
-                  margin: "0 auto",
-                  padding: "10px 18px",
-                  fontSize: "0.9rem",
-                }}
               >
-                {isFetchingNextPage ? (
-                  <span>Loading older transactions…</span>
-                ) : (
-                  <span>Load older transactions</span>
-                )}
+                {isFetchingNextPage ? "Loading older transactions…" : "Load older transactions"}
               </button>
               {totalCount !== undefined && (
-                <p className="muted" style={{ fontSize: "0.78rem", marginTop: "8px" }}>
+                <p className="muted load-more-count">
                   Showing {txns.length} of {totalCount} {txnNoun}
                 </p>
               )}
@@ -201,6 +220,7 @@ export function Transactions() {
         </div>
       )}
 
+      <AddTransactionSheet open={addOpen} onClose={() => setAddOpen(false)} />
       <AddTransactionSheet
         open={!!editing}
         editing={editing ?? undefined}

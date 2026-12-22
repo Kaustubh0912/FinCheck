@@ -39,16 +39,16 @@ export function drawMasthead(
 }
 
 export function drawSummaryMetrics(ctx: ReportContext, summary: Summary) {
-  const { doc, pageW, margin: M, currency: cur } = ctx;
+  const { doc, pageW, margin: M } = ctx;
   const closingBalance = summary.closingBalance;
   const net = closingBalance - summary.openingBalance;
   const metrics: { label: string; value: string; color: RGB }[] = [
-    { label: "OPENING", value: money(summary.openingBalance, cur), color: INK },
-    { label: "INCOME", value: money(summary.income, cur), color: INC },
-    { label: "EXPENSES", value: money(summary.expense, cur), color: EXP },
-    { label: "OTHER", value: money(summary.investment, cur), color: MUTED },
-    { label: "NET FLOW", value: money(net, cur), color: net >= 0 ? INC : EXP },
-    { label: "CLOSING", value: money(closingBalance, cur), color: INK },
+    { label: "OPENING", value: money(summary.openingBalance), color: INK },
+    { label: "INCOME", value: money(summary.income), color: INC },
+    { label: "EXPENSES", value: money(summary.expense), color: EXP },
+    { label: "OTHER", value: money(summary.investment), color: MUTED },
+    { label: "NET FLOW", value: money(net), color: net >= 0 ? INC : EXP },
+    { label: "CLOSING", value: money(closingBalance), color: INK },
   ];
   const colW = (pageW - 2 * M) / 3;
   metrics.forEach((m, i) => {
@@ -76,7 +76,7 @@ export function drawBudgetHealth(
   summary: Summary
 ) {
   if (!monthlyBudget) return;
-  const { doc, pageW, margin: M, currency: cur } = ctx;
+  const { doc, pageW, margin: M } = ctx;
 
   ctx.checkPageBreak(80);
   ctx.sectionTitle("Budget Health");
@@ -97,12 +97,12 @@ export function drawBudgetHealth(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   doc.setTextColor(...INK);
-  doc.text(`Monthly Budget: ${money(monthlyBudget, cur)}`, M, ctx.y);
+  doc.text(`Monthly Budget: ${money(monthlyBudget)}`, M, ctx.y);
   ctx.y += 16;
 
   const paceLine = isOverPace
-    ? `Over pace by ${money(paceDiff, cur)}. Projected full-month spend: ${money(Math.round((summary.expense / daysElapsed) * totalDays), cur)}.`
-    : `Under pace by ${money(paceDiff, cur)}. Doing great!`;
+    ? `Over pace by ${money(paceDiff)}. Projected full-month spend: ${money(Math.round((summary.expense / daysElapsed) * totalDays))}.`
+    : `Under pace by ${money(paceDiff)}. Doing great!`;
 
   doc.setTextColor(isOverPace ? EXP[0] : INC[0], isOverPace ? EXP[1] : INC[1], isOverPace ? EXP[2] : INC[2]);
   const paceLines = doc.splitTextToSize(paceLine, availW);
@@ -111,7 +111,7 @@ export function drawBudgetHealth(
 }
 
 export function drawAccountsTable(ctx: ReportContext, summary: Summary) {
-  const { doc, margin: M, currency: cur, headStyles, baseBody } = ctx;
+  const { doc, margin: M, headStyles, baseBody } = ctx;
   const accts = summary.accounts.filter((a) => !a.archived && a.type !== "savings");
 
   ctx.sectionTitle("Accounts");
@@ -120,11 +120,11 @@ export function drawAccountsTable(ctx: ReportContext, summary: Summary) {
     margin: { left: M, right: M },
     theme: "plain",
     head: [["Account", "Type", "Balance"]],
-    body: accts.map((a) => [a.name, cap(a.type), money(a.periodBalance ?? a.balance, cur)]),
+    body: accts.map((a) => [a.name, cap(a.type), money(a.periodBalance ?? a.balance)]),
     foot: [
       [
         { content: "Total (excluding savings)", colSpan: 2 },
-        money(accts.reduce((sum, a) => sum + (a.periodBalance ?? a.balance), 0), cur),
+        money(accts.reduce((sum, a) => sum + (a.periodBalance ?? a.balance), 0)),
       ],
     ],
     headStyles,

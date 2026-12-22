@@ -1,7 +1,7 @@
 {
   "name": "fincheck",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.2.0",
   "description": "FinCheck — a mobile-first personal finance tracker with account-aware transactions.",
   "workspaces": [
     "server",

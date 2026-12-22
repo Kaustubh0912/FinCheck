@@ -4,7 +4,6 @@ import { SmartDateInput } from "./SmartDateInput";
 import { Icon } from "../lib/icons";
 import { useTransactionForm } from "./transaction-form/useTransactionForm";
 import { AccountPicker } from "./transaction-form/AccountPicker";
-import { useAuth } from "../auth/AuthContext";
 import { currencySymbol } from "../lib/format";
 import { resolveThemeColor } from "../lib/colors";
 import type { Transaction, TxnType } from "../lib/types";
@@ -24,8 +23,7 @@ const TYPES: { key: TxnType; label: string; icon: string }[] = [
 
 export function AddTransactionSheet({ open, onClose, editing }: Props) {
   const formId = useId();
-  const { user } = useAuth();
-  const symbol = currencySymbol(user?.currency);
+  const symbol = currencySymbol();
   const {
     type,
     amount,
@@ -84,12 +82,13 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
         <form id={formId} className="transaction-form" onSubmit={submit}>
           {error && <p className="field-hint txn-error" role="alert">{error}</p>}
 
-          <div className={`txn-type-bar ${accentClass}`}>
+          <div className={`txn-type-bar ${accentClass}`} role="group" aria-label="Transaction type">
             {TYPES.map((t) => (
               <button
                 type="button"
                 key={t.key}
                 className={`txn-type-btn ${type === t.key ? "active" : ""}`}
+                aria-pressed={type === t.key}
                 onClick={() => changeType(t.key)}
               >
                 <Icon name={t.icon} />

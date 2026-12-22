@@ -49,9 +49,10 @@
 }
 .search-type-chip {
   flex-shrink: 0;
-  border: 1px solid var(--line);
+  min-height: max(36px, var(--target-size));
+  border: 1px solid var(--line-strong);
   background: var(--surface);
-  color: var(--muted);
+  color: var(--ink-soft);
   font-weight: 600;
   font-size: 0.8rem;
   padding: 6px 13px;
@@ -101,7 +102,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  min-height: 40px;
+  min-height: max(40px, var(--target-size));
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 .btn-filter-chip:hover {
@@ -119,14 +120,14 @@
   gap: 5px;
   padding: 8px 12px;
   border-radius: 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--bg-2);
-  color: var(--muted);
+  color: var(--ink-soft);
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  min-height: 40px;
+  min-height: max(40px, var(--target-size));
   transition: all 0.15s ease;
 }
 .btn-filter-clear:hover {
@@ -136,7 +137,7 @@
 }
 .filter-clear-badge {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   border-radius: 999px;
   font-size: 0.7rem;
   font-weight: 600;
@@ -178,7 +179,7 @@
 }
 .filter-badge {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   border-radius: 999px;
   font-size: 0.72rem;
   font-weight: 600;
