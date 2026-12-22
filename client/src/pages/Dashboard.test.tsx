@@ -37,9 +37,14 @@ vi.mock("../components/Sheet", () => ({
 }));
 
 vi.mock("../components/AddTransactionSheet", () => ({
-  AddTransactionSheet: ({ open, editing }: { open: boolean; editing?: { id: string } }) => {
+  AddTransactionSheet: ({ open, editing, onClose }: { open: boolean; editing?: { id: string }; onClose: () => void }) => {
     mockSheetState({ open, editingId: editing?.id });
-    return open ? <div data-testid="add-sheet">{editing ? `edit:${editing.id}` : "new"}</div> : null;
+    return open ? (
+      <div data-testid="add-sheet">
+        {editing ? `edit:${editing.id}` : "new"}
+        <button type="button" onClick={onClose}>Close add sheet</button>
+      </div>
+    ) : null;
   },
 }));
 
@@ -187,6 +192,7 @@ describe("Dashboard", () => {
 
     await user.click(screen.getByRole("button", { name: /Lunch/i }));
     expect(screen.getByTestId("add-sheet")).toHaveTextContent("edit:t1");
+    await user.click(screen.getByRole("button", { name: "Close add sheet" }));
 
     await user.click(screen.getByRole("button", { name: "Previous month" }));
     await user.click(screen.getByRole("button", { name: "Next month" }));
@@ -218,6 +224,7 @@ describe("Dashboard", () => {
     expect(screen.getByRole("link", { name: "Add an account" })).toHaveAttribute("href", "/accounts");
     await user.click(screen.getAllByRole("button", { name: "Add transaction" })[0]);
     expect(screen.getByTestId("add-sheet")).toHaveTextContent("new");
+    await user.click(screen.getByRole("button", { name: "Close add sheet" }));
   });
 
   it("shows skeletons while initial data is loading", () => {
@@ -283,5 +290,35 @@ describe("Dashboard", () => {
     expect(screen.getByText("Category transactions are unavailable.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(refetchCategory).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows stale-data banner retry and category empty/loading states", async () => {
+    const user = userEvent.setup();
+    const refetchSummary = vi.fn();
+    const refetchRecent = vi.fn();
+    mockUseSummary.mockReturnValue({
+      isLoading: false,
+      isError: true,
+      refetch: refetchSummary,
+      data: { ...sampleSummary, expense: 600000 },
+    });
+    mockUseTransactions.mockImplementation((params: { categoryId?: string }) => {
+      if (params.categoryId) return { isLoading: false, isError: false, refetch: vi.fn(), data: [] };
+      return { isLoading: false, isError: true, refetch: refetchRecent, data: sampleTxns };
+    });
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/over budget/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetchSummary).toHaveBeenCalledTimes(1);
+    expect(refetchRecent).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole("button", { name: /Food/i }));
+    expect(screen.getByText("No matching entries")).toBeInTheDocument();
   });
 });
