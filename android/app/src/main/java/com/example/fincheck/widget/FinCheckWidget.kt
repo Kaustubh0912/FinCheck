@@ -6,9 +6,14 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.os.Build
+import android.os.Bundle
 import android.text.format.DateUtils
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
+import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.example.fincheck.MainActivity
@@ -27,26 +32,48 @@ class FinCheckWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateAppWidget(context, appWidgetManager, appWidgetId)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_REFRESH) {
-            val workRequest = OneTimeWorkRequestBuilder<WidgetRefreshWorker>().build()
-            WorkManager.getInstance(context).enqueue(workRequest)
-
+            val prefs = WidgetPrefs(context)
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val appWidgetIds = appWidgetManager.getAppWidgetIds(
                 ComponentName(context, FinCheckWidget::class.java)
             )
+            if (prefs.jwtToken == null) {
+                for (appWidgetId in appWidgetIds) {
+                    updateAppWidget(context, appWidgetManager, appWidgetId, isUpdating = false)
+                }
+                return
+            }
+
+            val workRequest = OneTimeWorkRequestBuilder<WidgetRefreshWorker>().build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                UNIQUE_MANUAL_REFRESH_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                workRequest
+            )
+
+            // Rebind full cached state with "Updating…" so balances and click intents never flash blank
             for (appWidgetId in appWidgetIds) {
-                val views = RemoteViews(context.packageName, R.layout.widget_layout)
-                views.setTextViewText(R.id.widget_last_updated, "Updating...")
-                appWidgetManager.updateAppWidget(appWidgetId, views)
+                updateAppWidget(context, appWidgetManager, appWidgetId, isUpdating = true)
             }
         }
     }
 
     companion object {
         const val ACTION_REFRESH = "com.example.fincheck.widget.ACTION_REFRESH"
+        private const val UNIQUE_MANUAL_REFRESH_WORK_NAME = "WidgetManualRefresh"
 
         internal fun sendUpdateBroadcast(context: Context, appWidgetIds: IntArray? = null) {
             val ids = appWidgetIds ?: AppWidgetManager.getInstance(context)
@@ -61,19 +88,56 @@ class FinCheckWidget : AppWidgetProvider() {
         internal fun updateAppWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int
+            appWidgetId: Int,
+            isUpdating: Boolean = false
         ) {
             val prefs = WidgetPrefs(context)
-            val views = RemoteViews(context.packageName, R.layout.widget_layout)
+            val remoteViews = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Provide responsive size buckets so the launcher picks compact vs standard for the actual cell height
+                val compactViews = buildRemoteViews(context, appWidgetId, R.layout.widget_layout_compact, prefs, isUpdating)
+                val standardViews = buildRemoteViews(context, appWidgetId, R.layout.widget_layout, prefs, isUpdating)
+                RemoteViews(
+                    mapOf(
+                        SizeF(180f, 80f) to compactViews,
+                        SizeF(180f, (COMPACT_WIDGET_MAX_HEIGHT_DP + 1).toFloat()) to standardViews,
+                    )
+                )
+            } else {
+                val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+                val isPortrait = context.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+                val effectiveHeightDp = effectiveWidgetHeightDp(
+                    minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
+                    maxHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0),
+                    isPortrait = isPortrait,
+                )
+                val layoutRes = if (isCompactWidgetHeight(effectiveHeightDp)) {
+                    R.layout.widget_layout_compact
+                } else {
+                    R.layout.widget_layout
+                }
+                buildRemoteViews(context, appWidgetId, layoutRes, prefs, isUpdating)
+            }
+
+            appWidgetManager.updateAppWidget(appWidgetId, remoteViews)
+        }
+
+        private fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            layoutRes: Int,
+            prefs: WidgetPrefs,
+            isUpdating: Boolean,
+        ): RemoteViews {
+            val views = RemoteViews(context.packageName, layoutRes)
 
             if (prefs.jwtToken == null) {
                 bindUnauthenticatedState(context, views, appWidgetId)
             } else {
-                bindAuthenticatedState(context, views, prefs.cachedSummary)
+                bindAuthenticatedState(context, views, prefs.cachedSummary, isUpdating)
+                bindRefreshAction(context, views)
             }
 
-            bindRefreshAction(context, views)
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            return views
         }
 
         private fun bindUnauthenticatedState(
@@ -81,16 +145,19 @@ class FinCheckWidget : AppWidgetProvider() {
             views: RemoteViews,
             appWidgetId: Int
         ) {
+            views.setViewVisibility(R.id.widget_content_authenticated, View.GONE)
+            views.setViewVisibility(R.id.widget_content_unauthenticated, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_refresh_btn, View.GONE)
+            views.setTextViewText(R.id.widget_last_updated, context.getString(R.string.widget_needs_login))
+
             applyTheme(
-                views,
-                widgetThemeFor(WidgetSpendingStatus.NEUTRAL),
-                WidgetSpendingStatus.NEUTRAL,
-                0
+                context = context,
+                views = views,
+                theme = widgetThemeFor(WidgetSpendingStatus.NEUTRAL),
+                status = WidgetSpendingStatus.NEUTRAL,
+                spendingProgress = 0,
+                showProgress = false,
             )
-            views.setTextViewText(R.id.widget_net_worth, "Tap to setup")
-            views.setTextViewText(R.id.widget_today_expense, "--")
-            views.setTextViewText(R.id.widget_daily_limit, "--")
-            views.setTextViewText(R.id.widget_last_updated, "Needs login")
 
             val configIntent = Intent(context, WidgetConfigActivity::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -107,25 +174,37 @@ class FinCheckWidget : AppWidgetProvider() {
         private fun bindAuthenticatedState(
             context: Context,
             views: RemoteViews,
-            cachedJson: String?
+            cachedJson: String?,
+            isUpdating: Boolean
         ) {
+            views.setViewVisibility(R.id.widget_content_authenticated, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_content_unauthenticated, View.GONE)
+            views.setViewVisibility(R.id.widget_refresh_btn, View.VISIBLE)
+
             var status = WidgetSpendingStatus.NEUTRAL
             var spendingProgress = 0
+            var showProgress = false
 
             if (cachedJson != null) {
                 try {
                     val data = WidgetDataJson.fromJson(cachedJson)
                     if (data != null) {
-                        val metrics = bindCachedData(context, views, data)
+                        val metrics = bindCachedData(context, views, data, isUpdating)
                         status = metrics.status
                         spendingProgress = metrics.spendingProgress
+                        showProgress = metrics.todaysBudget != null
+                    } else {
+                        bindEmptyAuthenticatedPlaceholders(context, views, isUpdating)
                     }
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    bindEmptyAuthenticatedPlaceholders(context, views, isUpdating)
                 }
+            } else {
+                bindEmptyAuthenticatedPlaceholders(context, views, isUpdating)
             }
 
-            applyTheme(views, widgetThemeFor(status), status, spendingProgress)
+            applyTheme(context, views, widgetThemeFor(status), status, spendingProgress, showProgress)
 
             val mainIntent = Intent(context, MainActivity::class.java)
             val mainPendingIntent = PendingIntent.getActivity(
@@ -137,14 +216,33 @@ class FinCheckWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_container, mainPendingIntent)
         }
 
+        private fun bindEmptyAuthenticatedPlaceholders(
+            context: Context,
+            views: RemoteViews,
+            isUpdating: Boolean
+        ) {
+            views.setTextViewText(R.id.widget_net_worth, context.getString(R.string.widget_value_placeholder))
+            views.setTextViewText(R.id.widget_today_expense, context.getString(R.string.widget_value_placeholder))
+            views.setTextViewText(R.id.widget_daily_limit, context.getString(R.string.widget_set_limit_hint))
+            views.setTextViewText(R.id.widget_progress_label, context.getString(R.string.widget_progress_placeholder))
+            val state = resolveWidgetTimestampState(isUpdating = isUpdating, formattedTime = null)
+            views.setTextViewText(
+                R.id.widget_last_updated,
+                context.getString(
+                    if (state == WidgetTimestampState.Updating) R.string.widget_updating
+                    else R.string.widget_updated_placeholder
+                )
+            )
+        }
+
         private fun bindCachedData(
             context: Context,
             views: RemoteViews,
-            data: WidgetData
+            data: WidgetData,
+            isUpdating: Boolean
         ): DailyBudgetMetrics {
-            val format = createCurrencyFormatter(data.currency)
-            views.setTextViewText(R.id.widget_net_worth, format.format(data.netWorth / 100.0))
-            views.setTextViewText(R.id.widget_today_expense, format.format(data.todayExpense / 100.0))
+            views.setTextViewText(R.id.widget_net_worth, formatInr(data.netWorth))
+            views.setTextViewText(R.id.widget_today_expense, formatInr(data.todayExpense))
 
             val metrics = evaluateDailyBudget(
                 monthlyBudget = data.monthlyBudget,
@@ -152,15 +250,53 @@ class FinCheckWidget : AppWidgetProvider() {
                 todayExpense = data.todayExpense
             )
 
-            val limitText = metrics.todaysBudget?.let { format.format(it / 100.0) } ?: "--"
-            views.setTextViewText(R.id.widget_daily_limit, limitText)
+            val limitAmount = metrics.todaysBudget
+            val progressLabel = when (val label = progressLabelFor(metrics)) {
+                WidgetProgressLabel.Unset -> context.getString(R.string.widget_no_budget_hint)
+                is WidgetProgressLabel.Percentage ->
+                    if (limitAmount != null && limitAmount > 0L) {
+                        context.getString(R.string.widget_progress_label_format, label.percent, formatInr(limitAmount))
+                    } else {
+                        context.getString(R.string.widget_progress_over_plain)
+                    }
+                is WidgetProgressLabel.OverLimit ->
+                    if (label.percent != null) {
+                        context.getString(R.string.widget_progress_over_format, label.percent)
+                    } else {
+                        context.getString(R.string.widget_progress_over_plain)
+                    }
+            }
+            views.setTextViewText(R.id.widget_progress_label, progressLabel)
 
-            val timeString = DateUtils.formatDateTime(
-                context,
-                data.timestamp,
-                DateUtils.FORMAT_SHOW_TIME
-            )
-            views.setTextViewText(R.id.widget_last_updated, "Updated $timeString")
+            val paceSummary = when {
+                limitAmount == null -> context.getString(R.string.widget_set_limit_hint)
+                metrics.monthlyRemaining != null && metrics.monthlyRemaining < 0L ->
+                    context.getString(R.string.widget_over_monthly, formatInr(-metrics.monthlyRemaining))
+                limitAmount == 0L ->
+                    context.getString(R.string.widget_at_monthly_limit)
+                metrics.remainingToday != null && metrics.remainingToday < 0L ->
+                    context.getString(R.string.widget_over_today, formatInr(-metrics.remainingToday))
+                metrics.remainingToday != null ->
+                    context.getString(R.string.widget_remaining_today, formatInr(metrics.remainingToday))
+                else -> context.getString(R.string.widget_limit_unset)
+            }
+            views.setTextViewText(R.id.widget_daily_limit, paceSummary)
+
+            val statusText = when (
+                val state = resolveWidgetTimestampState(
+                    isUpdating = isUpdating,
+                    formattedTime = DateUtils.formatDateTime(
+                        context,
+                        data.timestamp,
+                        DateUtils.FORMAT_SHOW_TIME
+                    )
+                )
+            ) {
+                WidgetTimestampState.Updating -> context.getString(R.string.widget_updating)
+                WidgetTimestampState.Placeholder -> context.getString(R.string.widget_updated_placeholder)
+                is WidgetTimestampState.UpdatedAt -> context.getString(R.string.widget_updated_at, state.formattedTime)
+            }
+            views.setTextViewText(R.id.widget_last_updated, statusText)
             return metrics
         }
 
@@ -178,20 +314,29 @@ class FinCheckWidget : AppWidgetProvider() {
         }
 
         private fun applyTheme(
+            context: Context,
             views: RemoteViews,
             theme: WidgetTheme,
             status: WidgetSpendingStatus,
-            spendingProgress: Int
+            spendingProgress: Int,
+            showProgress: Boolean
         ) {
-            views.setTextViewText(R.id.widget_title, theme.titleText)
-            views.setTextColor(R.id.widget_title, theme.titleColor)
+            val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+
+            views.setTextViewText(R.id.widget_title, context.getString(theme.titleRes))
             views.setInt(R.id.widget_container, "setBackgroundResource", theme.backgroundRes)
-            views.setInt(R.id.widget_daily_tile, "setBackgroundResource", theme.tileBackgroundRes)
-            views.setInt(R.id.widget_spent_tile, "setBackgroundResource", theme.tileBackgroundRes)
-            views.setInt(R.id.widget_refresh_btn, "setBackgroundResource", theme.refreshBackgroundRes)
-            views.setTextColor(R.id.widget_daily_limit, theme.limitColor)
-            views.setTextColor(R.id.widget_today_expense, theme.expenseColor)
-            views.setTextColor(R.id.widget_progress_label, theme.labelColor)
+            views.setInt(R.id.widget_refresh_icon, "setBackgroundResource", theme.refreshBackgroundRes)
+
+            setThemedTextColor(views, R.id.widget_title, theme.titleColor, isDark)
+            setThemedTextColor(views, R.id.widget_daily_limit, theme.limitColor, isDark)
+            setThemedTextColor(views, R.id.widget_today_expense, theme.expenseColor, isDark)
+            setThemedTextColor(views, R.id.widget_progress_label, theme.labelColor, isDark)
+            setThemedImageTint(views, R.id.widget_refresh_icon, theme.refreshIconColor, isDark)
+
+            views.setViewVisibility(R.id.widget_progress_slot, if (showProgress) View.VISIBLE else View.GONE)
+
+            if (!showProgress) return
 
             views.setViewVisibility(
                 R.id.widget_spending_progress,
@@ -212,6 +357,32 @@ class FinCheckWidget : AppWidgetProvider() {
                 WidgetSpendingStatus.DANGER -> R.id.widget_spending_progress_danger
             }
             views.setProgressBar(activeProgressId, 100, spendingProgress, false)
+        }
+
+        private fun setThemedTextColor(
+            views: RemoteViews,
+            viewId: Int,
+            color: WidgetColorPair,
+            isDark: Boolean
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setColorInt(viewId, "setTextColor", color.light, color.dark)
+            } else {
+                views.setTextColor(viewId, color.resolve(isDark))
+            }
+        }
+
+        private fun setThemedImageTint(
+            views: RemoteViews,
+            viewId: Int,
+            color: WidgetColorPair,
+            isDark: Boolean
+        ) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setColorInt(viewId, "setColorFilter", color.light, color.dark)
+            } else {
+                views.setInt(viewId, "setColorFilter", color.resolve(isDark))
+            }
         }
     }
 }

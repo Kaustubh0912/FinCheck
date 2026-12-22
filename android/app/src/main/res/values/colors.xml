@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ledger Desk light widget palette (aligned with client/src/styles/base.css) -->
+    <color name="app_window_bg">#F4F3EF</color>
+    <color name="widget_ink">#171715</color>
+    <color name="widget_ink_soft">#4A4944</color>
+    <color name="widget_muted">#5D5B55</color>
+    <color name="widget_divider">#E6E4DD</color>
+    <color name="widget_cta_bg">#1F5C3D</color>
+    <color name="widget_on_cta">#FFFFFF</color>
+
+    <!-- Neutral (no monthly budget / signed out) -->
+    <color name="widget_bg_neutral">#FFFFFF</color>
+    <color name="widget_stroke_neutral">#DFDDD5</color>
+    <color name="widget_tile_bg_neutral">#F4F3EF</color>
+    <color name="widget_tile_stroke_neutral">#E3E1DA</color>
+    <color name="widget_refresh_bg_neutral">#EEEDE7</color>
+    <color name="widget_refresh_icon_neutral">#171715</color>
+    <color name="widget_progress_track_neutral">#E3E1DA</color>
+    <color name="widget_progress_fill_neutral">#8E8A81</color>
+
+    <!-- Safe (on track, < 75%) -->
+    <color name="widget_bg_safe">#FFFFFF</color>
+    <color name="widget_stroke_safe">#C9DCD0</color>
+    <color name="widget_tile_bg_safe">#F0F6F2</color>
+    <color name="widget_tile_stroke_safe">#D5E6DB</color>
+    <color name="widget_refresh_bg_safe">#EAF2ED</color>
+    <color name="widget_refresh_icon_safe">#1F5C3D</color>
+    <color name="widget_progress_track_safe">#DBE7DF</color>
+    <color name="widget_progress_fill_safe">#1F5C3D</color>
+
+    <!-- Warning (nearing limit, 75-100%) -->
+    <color name="widget_bg_warning">#FFFDFA</color>
+    <color name="widget_stroke_warning">#E4CEAE</color>
+    <color name="widget_tile_bg_warning">#FBF4EA</color>
+    <color name="widget_tile_stroke_warning">#EEDCC2</color>
+    <color name="widget_refresh_bg_warning">#F5EBD9</color>
+    <color name="widget_refresh_icon_warning">#7A4A10</color>
+    <color name="widget_progress_track_warning">#EDE0CE</color>
+    <color name="widget_progress_fill_warning">#B86D14</color>
+
+    <!-- Danger (over limit, > 100%) -->
+    <color name="widget_bg_danger">#FFFCFB</color>
+    <color name="widget_stroke_danger">#E6C2BD</color>
+    <color name="widget_tile_bg_danger">#FCEFED</color>
+    <color name="widget_tile_stroke_danger">#EED0CC</color>
+    <color name="widget_refresh_bg_danger">#F7E3E1</color>
+    <color name="widget_refresh_icon_danger">#992922</color>
+    <color name="widget_progress_track_danger">#EED7D4</color>
+    <color name="widget_progress_fill_danger">#B4322A</color>
+</resources>

@@ -1,4 +1,43 @@
 <resources>
     <string name="app_name">FinCheck</string>
     <string name="asset_statements">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://fin-check-client.vercel.app\"}}]</string>
+
+    <!-- Widget copy -->
+    <string name="widget_description">Track your balance, daily limit, and today\'s spending.</string>
+    <string name="widget_title_neutral">FinCheck · Today</string>
+    <string name="widget_title_safe">FinCheck · On track</string>
+    <string name="widget_title_warning">FinCheck · Nearing limit</string>
+    <string name="widget_title_danger">FinCheck · Over limit</string>
+    <string name="widget_label_total_balance">Total balance</string>
+    <string name="widget_label_daily_limit">Daily limit</string>
+    <string name="widget_label_spent_today">Spent today</string>
+    <string name="widget_label_spent_short">Spent</string>
+    <string name="widget_value_placeholder">₹--</string>
+    <string name="widget_limit_unset">Not set</string>
+    <string name="widget_updated_placeholder">Updated --</string>
+    <string name="widget_updated_at">Updated %1$s</string>
+    <string name="widget_updating">Updating…</string>
+    <string name="widget_needs_login">Sign in needed</string>
+    <string name="widget_setup_title">Tap to set up</string>
+    <string name="widget_setup_hint">Connect your FinCheck account to sync</string>
+    <string name="widget_setup_cta">Set up</string>
+    <string name="widget_no_budget_hint">No limit set</string>
+    <string name="widget_set_limit_hint">Set limit in app</string>
+    <string name="widget_progress_label_format">%1$d%% of %2$s</string>
+    <string name="widget_progress_over_format">Over · %1$d%%</string>
+    <string name="widget_progress_over_plain">Over monthly budget</string>
+    <string name="widget_remaining_today">%1$s left today</string>
+    <string name="widget_over_today">%1$s over today</string>
+    <string name="widget_over_monthly">%1$s over budget</string>
+    <string name="widget_at_monthly_limit">Monthly budget reached</string>
+    <string name="widget_progress_placeholder">Daily pace</string>
+    <string name="widget_refresh_cd">Refresh FinCheck widget data</string>
+
+    <!-- Static picker preview sample copy (Android 12+ previewLayout) -->
+    <string name="widget_preview_updated">Updated 9:41 AM</string>
+    <string name="widget_preview_balance">₹1,24,500</string>
+    <string name="widget_preview_limit">₹1,200</string>
+    <string name="widget_preview_spent">₹450</string>
+    <string name="widget_preview_progress_label">38% of ₹1,200</string>
+    <string name="widget_preview_remaining">₹750 left today</string>
 </resources>

@@ -23,7 +23,7 @@ data class MeResponse(
 data class UserInfo(
     val id: String,
     val name: String,
-    val currency: String,
+    val currency: String = "INR",
     val monthlyBudget: Long?
 )
 
@@ -68,7 +68,7 @@ data class WidgetData(
     val monthlyIncome: Long,
     val monthlyExpense: Long,
     val todayExpense: Long,
-    val currency: String,
+    val currency: String = "INR",
     val timestamp: Long,
     val monthlyBudget: Long? = null
 )

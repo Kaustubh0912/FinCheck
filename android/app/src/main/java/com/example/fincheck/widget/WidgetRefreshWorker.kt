@@ -50,7 +50,7 @@ class WidgetRefreshWorker(
                 monthlyIncome = monthlySummary.income,
                 monthlyExpense = monthlySummary.expense,
                 todayExpense = monthlySummary.todayExpense,
-                currency = prefs.currency,
+                currency = "INR",
                 timestamp = System.currentTimeMillis(),
                 monthlyBudget = me.user.monthlyBudget
             )
@@ -64,14 +64,19 @@ class WidgetRefreshWorker(
             Result.success()
         } catch (e: Exception) {
             e.printStackTrace()
-            // If it's a 401 error, we might want to clear auth and update widget to show "Login again"
-            if (e is retrofit2.HttpException && e.code() == 401) {
-                prefs.clearAuth()
-                FinCheckWidget.sendUpdateBroadcast(context)
-                return Result.failure()
+            val httpCode = (e as? retrofit2.HttpException)?.code()
+            return when (classifyRefreshFailure(httpCode)) {
+                RefreshErrorAction.CLEAR_AUTH_AND_BROADCAST -> {
+                    prefs.clearAuth()
+                    FinCheckWidget.sendUpdateBroadcast(context)
+                    Result.failure()
+                }
+                RefreshErrorAction.BROADCAST_AND_RETRY -> {
+                    // Restore cached timestamp instead of leaving "Updating…" stuck during backoff
+                    FinCheckWidget.sendUpdateBroadcast(context)
+                    Result.retry()
+                }
             }
-            // Keep cached data if network error
-            Result.retry()
         }
     }
 }
