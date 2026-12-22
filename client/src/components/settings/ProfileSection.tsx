@@ -5,7 +5,6 @@ interface ProfileSectionProps {
   name: string;
   onNameChange: (value: string) => void;
   email: string;
-  currency?: string;
   budgetInput: string;
   onBudgetInputChange: (value: string) => void;
   savingProfile: boolean;
@@ -18,7 +17,6 @@ export function ProfileSection({
   name,
   onNameChange,
   email,
-  currency,
   budgetInput,
   onBudgetInputChange,
   savingProfile,
@@ -27,7 +25,7 @@ export function ProfileSection({
   onSaveProfile,
 }: ProfileSectionProps) {
   return (
-    <section className="card">
+    <section className="card card-panel">
       <h2 className="card-title">Profile</h2>
       <div className="field">
         <div className="field-header">
@@ -51,7 +49,7 @@ export function ProfileSection({
       <div className="field">
         <label className="field-label" htmlFor="settings-budget">Monthly budget</label>
         <div className="amount-field small">
-          <span className="amount-symbol">{currencySymbol(currency)}</span>
+          <span className="amount-symbol">{currencySymbol()}</span>
           <input
             id="settings-budget"
             name="monthlyBudget"
@@ -60,17 +58,19 @@ export function ProfileSection({
             placeholder="0"
             value={budgetInput}
             onChange={(e) => onBudgetInputChange(e.target.value)}
-            style={{ fontSize: "1.25rem" }}
             aria-describedby="settings-budget-hint"
           />
         </div>
-        <p id="settings-budget-hint" className="date-hint">Your total spending limit for the month.</p>
+        <p id="settings-budget-hint" className="date-hint">Your total monthly spending limit in INR.</p>
       </div>
-      <button className="btn btn-primary" onClick={onSaveProfile} disabled={savingProfile || !name.trim()}>
+      <button type="button" className="btn btn-primary" onClick={onSaveProfile} disabled={savingProfile || !name.trim()}>
         {delayedSavingProfile ? "Saving…" : "Save profile"}
       </button>
       {profileMsg && (
-        <p className={profileMsg === "Saved" ? "form-success" : "form-error"}>
+        <p
+          className={profileMsg === "Saved" ? "form-success" : "form-error"}
+          role={profileMsg === "Saved" ? "status" : "alert"}
+        >
           {profileMsg}
         </p>
       )}

@@ -14,7 +14,7 @@ export function InstallSection({
   onInstall,
 }: InstallSectionProps) {
   return (
-    <section className="card">
+    <section className="card card-panel">
       <h2 className="card-title">Install app</h2>
       {isAndroid ? (
         <button className="btn btn-primary" onClick={onInstall}>

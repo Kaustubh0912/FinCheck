@@ -25,7 +25,7 @@ export function ReportSection({
     : "Download PDF report";
 
   return (
-    <section className="card">
+    <section className="card card-panel">
       <h2 className="card-title">Report</h2>
       <SmartRangeInput value={rangeText} onChange={onRangeChange} />
       <button className="btn btn-ghost" onClick={onDownload} disabled={reporting}>

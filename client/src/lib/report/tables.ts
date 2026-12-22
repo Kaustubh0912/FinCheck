@@ -13,7 +13,7 @@ export function drawInvestmentsTable(
   );
   if (investments.length === 0) return;
 
-  const { doc, margin: M, currency: cur, headStyles, baseBody } = ctx;
+  const { doc, margin: M, headStyles, baseBody } = ctx;
   ctx.checkPageBreak(120);
   ctx.sectionTitle("Other Expenditures (Excluded from Budget)");
   autoTable(doc, {
@@ -26,9 +26,9 @@ export function drawInvestmentsTable(
       truncate(t.note || t.category?.name || cap(t.type), 30),
       accountText(t),
       t.type === "transfer" || t.type === "saving" ? cap(t.type) : (t.category?.name ?? "-"),
-      money(t.amount, cur),
+      money(t.amount),
     ]),
-    foot: [[{ content: "Total Investments", colSpan: 4 }, money(summary.investment, cur)]],
+    foot: [[{ content: "Total Investments", colSpan: 4 }, money(summary.investment)]],
     headStyles,
     bodyStyles: { ...baseBody, fontSize: 9 },
     footStyles: {
@@ -64,7 +64,7 @@ export function drawTransactionLedger(
   transactions: Transaction[],
   periodLabel: string
 ) {
-  const { doc, margin: M, currency: cur, headStyles, baseBody } = ctx;
+  const { doc, margin: M, headStyles, baseBody } = ctx;
   ctx.checkPageBreak(100);
   ctx.sectionTitle(`Transaction Ledger — ${periodLabel}`);
   autoTable(doc, {
@@ -79,7 +79,7 @@ export function drawTransactionLedger(
             truncate(t.note || t.category?.name || cap(t.type), t.excludeFromBudget ? 24 : 30),
           accountText(t),
           t.type === "transfer" || t.type === "saving" ? cap(t.type) : (t.category?.name ?? "-"),
-          `${t.type === "income" || t.type === "reimbursement" ? "+" : t.type === "expense" ? "-" : ""}${money(t.amount, cur)}`,
+          `${t.type === "income" || t.type === "reimbursement" ? "+" : t.type === "expense" ? "-" : ""}${money(t.amount)}`,
         ])
       : [["", "No transactions in this period.", "", "", ""]],
     headStyles,

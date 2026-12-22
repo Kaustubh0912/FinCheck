@@ -19,18 +19,19 @@
 .txn-type-btn {
   flex: 1;
   min-width: 0;
+  min-height: max(40px, var(--target-size));
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   padding: 10px 4px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 9px;
   background: transparent;
   color: var(--muted);
   font-weight: 600;
-  font-size: clamp(0.7rem, 2.8vw, 0.82rem);
-  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  font-size: clamp(0.74rem, 2.8vw, 0.84rem);
+  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .txn-type-btn svg {
   flex-shrink: 0;
@@ -41,13 +42,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.txn-type-btn.active {
+.txn-type-btn.active,
+.txn-type-btn[aria-pressed="true"] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow);
 }
+.txn-type-bar.accent-expense .txn-type-btn[aria-pressed="true"],
 .txn-type-bar.accent-expense .txn-type-btn.active { color: var(--expense); }
-.txn-type-bar.accent-income  .txn-type-btn.active { color: var(--income); }
+.txn-type-bar.accent-income .txn-type-btn[aria-pressed="true"],
+.txn-type-bar.accent-income .txn-type-btn.active { color: var(--income); }
+.txn-type-bar.accent-transfer .txn-type-btn[aria-pressed="true"],
 .txn-type-bar.accent-transfer .txn-type-btn.active { color: var(--transfer); }
 
 /* -- Amount block -- */
@@ -186,109 +192,6 @@
   .txn-toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
 }
 
-/* ===== Consequence Panel ===== */
-.consequence-panel {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-.verdict-banner {
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  font-weight: 500;
-  font-size: 0.95rem;
-  text-align: center;
-}
-.verdict-banner.green {
-  background: var(--income-soft);
-  color: var(--income);
-}
-.verdict-banner.amber {
-  background: rgba(180, 83, 9, 0.1);
-  color: #b45309;
-}
-[data-theme="dark"] .verdict-banner.amber {
-  background: rgba(251, 191, 36, 0.1);
-  color: #fbbf24;
-}
-.verdict-banner.red {
-  background: var(--expense-soft);
-  color: var(--expense);
-}
-.consequence-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-.consequence-row:last-child {
-  border-bottom: none;
-}
-.consequence-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.consequence-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.consequence-value {
-  font-size: 0.95rem;
-  color: var(--ink);
-  font-weight: 500;
-}
-.consequence-detail {
-  font-size: 0.8rem;
-  color: var(--ink-soft);
-}
-.status-pill {
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-.status-pill.green {
-  background: var(--income-soft);
-  color: var(--income);
-}
-.status-pill.amber {
-  background: rgba(180, 83, 9, 0.1);
-  color: #b45309;
-}
-[data-theme="dark"] .status-pill.amber {
-  background: rgba(251, 191, 36, 0.1);
-  color: #fbbf24;
-}
-.status-pill.red {
-  background: var(--expense-soft);
-  color: var(--expense);
-}
-
 .text-success {
   color: var(--income);
-}
-
-.form-success {
-  color: var(--income);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-align: center;
-}
-
-@keyframes popIn {
-  0% { transform: scale(0.8); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-.animate-pop {
-  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }

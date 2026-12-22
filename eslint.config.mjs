@@ -16,6 +16,11 @@ export default [
       "**/.idea/**",
       "**/.vscode/**",
       "android/**",
+      "**/.agents/skills/**",
+      "**/.claude/skills/**",
+      "**/.grok/skills/**",
+      "**/.kiro/skills/**",
+      "**/.opencode/skills/**",
     ]
   },
   pluginJs.configs.recommended,

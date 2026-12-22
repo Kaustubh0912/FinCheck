@@ -10,7 +10,7 @@ interface CategorySectionProps {
 
 export function CategorySection({ title, categories, onAdd, onEdit }: CategorySectionProps) {
   return (
-    <section className="card">
+    <section className="card card-panel">
       <div className="card-head">
         <h2 className="card-title">{title}</h2>
         <button className="btn btn-pill sm" onClick={onAdd}>

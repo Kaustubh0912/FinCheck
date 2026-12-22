@@ -16,8 +16,6 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
     handleEmailChange,
     password,
     setPassword,
-    currency,
-    setCurrency,
     error,
     emailBlurError,
     validateEmailInline,
@@ -33,7 +31,7 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
       {hydrating && <div className="auth-hydrating-bar" />}
       <div className="auth-card">
         <div className="auth-brand">
-          <div className="splash-logo"><Icon name="rupee" /></div>
+          <div className="splash-logo" aria-hidden="true"><Icon name="rupee" /></div>
           <h1>FinCheck</h1>
           <p className="muted">Track every rupee across your accounts.</p>
         </div>
@@ -41,7 +39,7 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
         {sessionError && (
           <div className="auth-session-banner" role="alert">
             <div className="auth-session-banner-header">
-              <div className="auth-session-banner-icon">
+              <div className="auth-session-banner-icon" aria-hidden="true">
                 <Icon name="rotate" />
               </div>
               <div className="auth-session-banner-body">
@@ -62,42 +60,41 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
           </div>
         )}
 
-        <div className="type-toggle">
-          <button className={mode === "login" ? "active" : ""} onClick={() => switchMode("login")}>
+        <div className="type-toggle" role="group" aria-label="Authentication mode">
+          <button
+            type="button"
+            className={mode === "login" ? "active" : ""}
+            aria-pressed={mode === "login"}
+            onClick={() => switchMode("login")}
+          >
             Log in
           </button>
-          <button className={mode === "register" ? "active" : ""} onClick={() => switchMode("register")}>
+          <button
+            type="button"
+            className={mode === "register" ? "active" : ""}
+            aria-pressed={mode === "register"}
+            onClick={() => switchMode("register")}
+          >
             Sign up
           </button>
         </div>
 
         <form onSubmit={submit} className="auth-form">
           {mode === "register" && (
-            <>
-              <div className="field">
-                <label className="field-label" htmlFor="login-name">Name</label>
-                <input
-                  id="login-name"
-                  name="name"
-                  className="input"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name"
-                  maxLength={80}
-                  autoComplete="name"
-                  required
-                />
-              </div>
-              <div className="field">
-                <label className="field-label" htmlFor="login-currency">Primary currency</label>
-                <select id="login-currency" name="currency" className="input select" value={currency} onChange={(e) => setCurrency(e.target.value)}>
-                  <option value="INR">₹ Indian Rupee (INR)</option>
-                  <option value="USD">$ US Dollar (USD)</option>
-                  <option value="EUR">€ Euro (EUR)</option>
-                  <option value="GBP">£ British Pound (GBP)</option>
-                </select>
-              </div>
-            </>
+            <div className="field">
+              <label className="field-label" htmlFor="login-name">Name</label>
+              <input
+                id="login-name"
+                name="name"
+                className="input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                maxLength={80}
+                autoComplete="name"
+                required
+              />
+            </div>
           )}
           <div className="field">
             <label className="field-label" htmlFor="login-email">Email</label>
@@ -139,9 +136,9 @@ export function Login({ hydrating, sessionError, onRetrySession }: {
             )}
           </div>
 
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
 
-          <button className="btn btn-primary grow" disabled={busy}>
+          <button type="submit" className="btn btn-primary grow" disabled={busy}>
             {delayedBusy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
           </button>
           {!canSubmit && !busy && (

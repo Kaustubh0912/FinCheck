@@ -10,7 +10,7 @@ interface AuthState {
   hydrating: boolean;
   hydrationError: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, name: string, password: string, currency?: string) => Promise<void>;
+  register: (email: string, name: string, password: string) => Promise<void>;
   logout: () => void;
   setUser: (user: User) => void;
   retryHydration: () => void;
@@ -94,8 +94,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data.user);
   }
 
-  async function register(email: string, name: string, password: string, currency?: string) {
-    const res = await api.post<{ token: string; user: User }>("/auth/register", { email, name, password, currency });
+  async function register(email: string, name: string, password: string) {
+    const res = await api.post<{ token: string; user: User }>("/auth/register", {
+      email,
+      name,
+      password,
+      currency: "INR",
+    });
     localStorage.setItem(TOKEN_KEY, res.data.token);
     setHydrationError(null);
     setUser(res.data.user);

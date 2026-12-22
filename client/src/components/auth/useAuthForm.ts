@@ -3,30 +3,12 @@ import { errMessage } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { useDelayedPending } from "../../lib/useDelayedPending";
 
-function detectDefaultCurrency(): string {
-  if (typeof navigator === "undefined") return "INR";
-  const lang = navigator.language || "";
-  if (lang.startsWith("en-US")) return "USD";
-  if (lang.startsWith("en-GB")) return "GBP";
-  if (
-    lang.includes("EUR") ||
-    lang.startsWith("de") ||
-    lang.startsWith("fr") ||
-    lang.startsWith("es") ||
-    lang.startsWith("it")
-  ) {
-    return "EUR";
-  }
-  return "INR";
-}
-
 export function useAuthForm() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [currency, setCurrency] = useState(detectDefaultCurrency);
   const [error, setError] = useState("");
   const [emailBlurError, setEmailBlurError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -67,7 +49,7 @@ export function useAuthForm() {
       const cleanEmail = email.trim();
       const cleanName = name.trim();
       if (mode === "login") await login(cleanEmail, password);
-      else await register(cleanEmail, cleanName, password, currency);
+      else await register(cleanEmail, cleanName, password);
     } catch (err) {
       setError(errMessage(err, "Could not sign in"));
     } finally {
@@ -93,8 +75,6 @@ export function useAuthForm() {
     handleEmailChange,
     password,
     setPassword,
-    currency,
-    setCurrency,
     error,
     emailBlurError,
     validateEmailInline,

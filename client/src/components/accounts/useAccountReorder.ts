@@ -8,11 +8,18 @@ export interface DragIndicatorState {
 }
 
 export function useAccountReorder() {
-  const { data: accounts } = useAccounts();
+  const {
+    data: accounts,
+    isLoading,
+    isError,
+    refetch,
+  } = useAccounts();
   const reorderAccounts = useReorderAccounts();
-  const [orderedAccounts, setOrderedAccounts] = useState<Account[]>([]);
+  const [orderedAccounts, setOrderedAccounts] = useState<Account[] | undefined>();
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+
+  const currentAccounts = orderedAccounts ?? accounts ?? [];
 
   useEffect(() => {
     if (accounts) {
@@ -32,7 +39,7 @@ export function useAccountReorder() {
 
   const handleDragEnd = () => {
     if (draggedId && dragOverId && draggedId !== dragOverId) {
-      const next = [...orderedAccounts];
+      const next = [...currentAccounts];
       const fromIdx = next.findIndex((account) => account.id === draggedId);
       const toIdx = next.findIndex((account) => account.id === dragOverId);
 
@@ -53,14 +60,18 @@ export function useAccountReorder() {
     if (!isOver || !draggedId) {
       return { isDragged, dropEdge: "none" };
     }
-    const fromIdx = orderedAccounts.findIndex((account) => account.id === draggedId);
-    const toIdx = orderedAccounts.findIndex((account) => account.id === id);
+    const fromIdx = currentAccounts.findIndex((account) => account.id === draggedId);
+    const toIdx = currentAccounts.findIndex((account) => account.id === id);
     const dropEdge = toIdx < fromIdx ? "top" : toIdx > fromIdx ? "bottom" : "none";
     return { isDragged, dropEdge };
   };
 
   return {
-    orderedAccounts,
+    orderedAccounts: currentAccounts,
+    hasData: accounts !== undefined,
+    isLoading,
+    isError,
+    refetch,
     handleDragStart,
     handleDragOver,
     handleDragEnd,

@@ -126,7 +126,7 @@ export function useSettingsActions() {
       ]);
       const { generateReport } = await import("../../lib/report");
       generateReport({
-        user: { name: user?.name ?? "", currency: user?.currency ?? "INR", monthlyBudget: user?.monthlyBudget },
+        user: { name: user?.name ?? "", monthlyBudget: user?.monthlyBudget },
         summary: sum.data,
         transactions: txns.data,
         periodLabel: rangeLabel(range.from, range.to),
