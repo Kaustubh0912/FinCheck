@@ -50,10 +50,6 @@ class WidgetPrefs(context: Context) {
         get() = prefs.getString("server_url", "https://fincheck-djfa.onrender.com") ?: "https://fincheck-djfa.onrender.com"
         set(value) = prefs.edit().putString("server_url", value).apply()
 
-    var currency: String
-        get() = prefs.getString("currency", "INR") ?: "INR"
-        set(value) = prefs.edit().putString("currency", value).apply()
-
     var cachedSummary: String?
         get() = prefs.getString("cached_summary", null)
         set(value) = prefs.edit().putString("cached_summary", value).apply()
