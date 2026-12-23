@@ -1,25 +1,56 @@
+# Dependencies & build outputs
 node_modules/
 dist/
 build/
-.env
-*.local
+.vite/
 *.tsbuildinfo
 .vercel/
 coverage/
+playwright-report/
+test-results/
 
-# Android signing material (never commit keystores or local signing properties)
+# Environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# Android signing material & build artifacts (never commit keystores or local signing properties)
 *.jks
 *.keystore
 keystore.properties
 signing.properties
 key.properties
+*.apk
+*.aab
 
-# Logs
+# Logs & crash dumps
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+hs_err_pid*.log
+replay_pid*.log
+
+# Backups & temp files
+*.bak
+*.swp
+*.swo
+*~
 
 # Editor / OS
 .DS_Store
+Thumbs.db
+desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local AI agent instructions & installed host skill mirrors
+.agents/skills/flawless-ui-ux/
+.claude/
+.grok/
+.kiro/
+.opencode/
+AGENTS.md
