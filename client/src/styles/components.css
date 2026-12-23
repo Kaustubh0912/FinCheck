@@ -115,30 +115,77 @@
 .date-hint { font-size: 0.8rem; color: var(--muted); padding-left: 2px; font-style: italic; font-family: var(--serif); }
 .date-hint.err { color: var(--expense); font-style: normal; font-family: var(--font); }
 
-/* ===== Segmented toggle (styled from aria-pressed / .active) ===== */
-.type-toggle { display: flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 4px; gap: 4px; }
+/* ===== Segmented toggle (sliding anchor pill, styled from aria-pressed / .active) ===== */
+.type-toggle {
+  position: relative;
+  isolation: isolate;
+  anchor-scope: --type-toggle-active;
+  display: flex;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
 .type-toggle.small { border-radius: 999px; }
+.type-toggle::before {
+  content: "";
+  position: absolute;
+  position-anchor: --type-toggle-active;
+  inset-block-start: anchor(self-start);
+  inset-block-end: anchor(self-end);
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+  border-radius: 8px;
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+.type-toggle.small::before { border-radius: 999px; }
+.type-toggle:has(button:is(.active, [aria-pressed="true"]))::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .type-toggle::before {
+    transition: inset 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  }
+}
+@media (forced-colors: active) {
+  .type-toggle::before {
+    background: transparent;
+    border: 2px solid Highlight;
+  }
+}
 .type-toggle button {
   position: relative;
+  z-index: 1;
   flex: 1;
   min-height: max(38px, var(--target-size));
   border: 1px solid transparent;
-  background: none;
+  background: transparent;
   color: var(--muted);
   font-weight: 600;
   font-size: 0.88rem;
   padding: 8px 10px;
   border-radius: 8px;
-  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  transition: color 0.18s ease;
 }
 .type-toggle.small button { border-radius: 999px; padding: 7px; font-size: 0.8rem; }
 .type-toggle button:hover { color: var(--ink); }
-.type-toggle button.active,
-.type-toggle button[aria-pressed="true"] {
-  background: var(--field);
+.type-toggle button:is(.active, [aria-pressed="true"]) {
+  anchor-name: --type-toggle-active;
   color: var(--ink);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
+}
+@supports not ((position-anchor: --type-toggle-active) and (anchor-scope: --type-toggle-active)) {
+  .type-toggle::before { content: none; }
+  .type-toggle button:is(.active, [aria-pressed="true"]) {
+    background: var(--field);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow);
+  }
 }
 
 .theme-toggle { display: flex; gap: 8px; }
