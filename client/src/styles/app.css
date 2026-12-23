@@ -1,5 +1,8 @@
 /* ===== App shell & mobile top bar ===== */
-.app-shell { min-height: 100vh; }
+.app-shell {
+  min-height: 100vh;
+  overflow-x: clip;
+}
 
 .mobile-topbar {
   position: sticky;
@@ -79,6 +82,97 @@
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .page-head h1 { font-family: var(--serif); font-size: 1.95rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
 .hello { color: var(--muted); font-size: 0.86rem; font-style: italic; font-family: var(--serif); margin-bottom: 3px; }
+
+/* ===== Mobile swipe navigation & directional slide transitions ===== */
+@keyframes slide-to-left {
+  to { transform: translateX(-100%); opacity: 0.92; }
+}
+@keyframes slide-from-right {
+  from { transform: translateX(100%); opacity: 0.92; }
+}
+@keyframes slide-to-right {
+  to { transform: translateX(100%); opacity: 0.92; }
+}
+@keyframes slide-from-left {
+  from { transform: translateX(-100%); opacity: 0.92; }
+}
+@keyframes page-enter-from-right {
+  from { transform: translateX(36px); opacity: 0.5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes page-enter-from-left {
+  from { transform: translateX(-36px); opacity: 0.5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 959px) {
+  .app-content {
+    touch-action: pan-y;
+    view-transition-name: page-content;
+  }
+  .mobile-topbar { view-transition-name: mobile-topbar; }
+  .pillnav { view-transition-name: pillnav; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .app-content.page-slide-forward {
+      animation: page-enter-from-right 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .app-content.page-slide-backward {
+      animation: page-enter-from-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+  .app-content.page-slide-forward .page,
+  .app-content.page-slide-backward .page,
+  html:active-view-transition-type(slide-forward) .page,
+  html:active-view-transition-type(slide-backward) .page {
+    animation: none;
+  }
+}
+
+html:active-view-transition-type(slide-forward)::view-transition-group(root),
+html:active-view-transition-type(slide-backward)::view-transition-group(root),
+html:active-view-transition-type(slide-forward)::view-transition-old(mobile-topbar),
+html:active-view-transition-type(slide-forward)::view-transition-new(mobile-topbar),
+html:active-view-transition-type(slide-backward)::view-transition-old(mobile-topbar),
+html:active-view-transition-type(slide-backward)::view-transition-new(mobile-topbar),
+html:active-view-transition-type(slide-forward)::view-transition-old(pillnav),
+html:active-view-transition-type(slide-forward)::view-transition-new(pillnav),
+html:active-view-transition-type(slide-backward)::view-transition-old(pillnav),
+html:active-view-transition-type(slide-backward)::view-transition-new(pillnav) {
+  animation: none;
+}
+
+::view-transition-group(mobile-topbar),
+::view-transition-group(pillnav) {
+  z-index: 2;
+}
+::view-transition-group(page-content) {
+  z-index: 1;
+  animation: 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html:active-view-transition-type(slide-forward)::view-transition-old(page-content) {
+  animation: slide-to-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html:active-view-transition-type(slide-forward)::view-transition-new(page-content) {
+  animation: slide-from-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html:active-view-transition-type(slide-backward)::view-transition-old(page-content) {
+  animation: slide-to-right 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+html:active-view-transition-type(slide-backward)::view-transition-new(page-content) {
+  animation: slide-from-left 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(page-content),
+  html:active-view-transition-type(slide-forward)::view-transition-old(page-content),
+  html:active-view-transition-type(slide-forward)::view-transition-new(page-content),
+  html:active-view-transition-type(slide-backward)::view-transition-old(page-content),
+  html:active-view-transition-type(slide-backward)::view-transition-new(page-content) {
+    animation: none !important;
+  }
+}
 
 /* ===== Ledger Desk masthead (Balance + named accounts + Budget pace) ===== */
 .ledger-masthead {

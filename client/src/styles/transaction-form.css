@@ -8,15 +8,50 @@
   gap: 16px;
 }
 
-/* -- Type selector bar -- */
+/* -- Type selector bar (sliding anchor pill) -- */
 .txn-type-bar {
+  position: relative;
+  isolation: isolate;
+  anchor-scope: --txn-type-active;
   display: flex;
   gap: 6px;
   background: var(--bg-2);
   border-radius: var(--radius);
   padding: 5px;
 }
+.txn-type-bar::before {
+  content: "";
+  position: absolute;
+  position-anchor: --txn-type-active;
+  inset-block-start: anchor(self-start);
+  inset-block-end: anchor(self-end);
+  inset-inline-start: anchor(self-start);
+  inset-inline-end: anchor(self-end);
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+}
+.txn-type-bar:has(.txn-type-btn:is(.active, [aria-pressed="true"]))::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .txn-type-bar::before {
+    transition: inset 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  }
+}
+@media (forced-colors: active) {
+  .txn-type-bar::before {
+    background: transparent;
+    border: 2px solid Highlight;
+  }
+}
 .txn-type-btn {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-width: 0;
   min-height: max(40px, var(--target-size));
@@ -31,7 +66,7 @@
   color: var(--muted);
   font-weight: 600;
   font-size: clamp(0.74rem, 2.8vw, 0.84rem);
-  transition: color 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: color 0.18s ease;
 }
 .txn-type-btn svg {
   flex-shrink: 0;
@@ -42,12 +77,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.txn-type-btn.active,
-.txn-type-btn[aria-pressed="true"] {
-  background: var(--surface);
+.txn-type-btn:hover { color: var(--ink); }
+.txn-type-btn:is(.active, [aria-pressed="true"]) {
+  anchor-name: --txn-type-active;
   color: var(--ink);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow);
+}
+@supports not ((position-anchor: --txn-type-active) and (anchor-scope: --txn-type-active)) {
+  .txn-type-bar::before { content: none; }
+  .txn-type-btn:is(.active, [aria-pressed="true"]) {
+    background: var(--surface);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow);
+  }
 }
 .txn-type-bar.accent-expense .txn-type-btn[aria-pressed="true"],
 .txn-type-bar.accent-expense .txn-type-btn.active { color: var(--expense); }

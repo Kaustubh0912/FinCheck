@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { PillNav } from "./PillNav";
@@ -7,11 +7,13 @@ import { AddTransactionSheet } from "./AddTransactionSheet";
 import { CommandPalette } from "./CommandPalette";
 import type { TransactionFormDraft } from "./command-palette/commandItems";
 import { useKeyboardNav } from "../lib/useKeyboardNav";
+import { useSwipeNavigation } from "../lib/useSwipeNavigation";
 import { ShortcutCard } from "./ShortcutCard";
 import { Icon } from "../lib/icons";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const mainRef = useRef<HTMLElement>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [addDraft, setAddDraft] = useState<TransactionFormDraft | undefined>();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -36,6 +38,7 @@ export function Layout({ children }: { children: ReactNode }) {
     onToggleShortcuts: toggleShortcuts,
     onToggleCommandPalette: togglePalette,
   });
+  useSwipeNavigation(mainRef);
 
   return (
     <div className="app-shell">
@@ -59,7 +62,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </header>
 
       <SideNav onAdd={() => openAdd()} onOpenPalette={openPalette} />
-      <main id="main-content" tabIndex={-1} className="app-content">
+      <main id="main-content" ref={mainRef} tabIndex={-1} className="app-content">
         {children}
       </main>
       <PillNav onAdd={() => openAdd()} />
