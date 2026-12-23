@@ -77,6 +77,9 @@ describe("parseQuickEntry", () => {
       type: "expense",
       amount: "250",
       note: "lunch",
+      categoryId: "cat-food-dining",
+      categoryName: "Food & Dining",
+      categoryReason: "keyword",
     });
     expect(parseQuickEntry("₹1,25,000.50 rent", categories, fixedNow)).toEqual({
       type: "expense",
@@ -87,6 +90,9 @@ describe("parseQuickEntry", () => {
       type: "expense",
       amount: "80",
       note: "coffee",
+      categoryId: "cat-food-dining",
+      categoryName: "Food & Dining",
+      categoryReason: "keyword",
     });
   });
 
@@ -97,6 +103,7 @@ describe("parseQuickEntry", () => {
       note: "salary",
       categoryId: "cat-salary",
       categoryName: "Salary",
+      categoryReason: "exact",
     });
     expect(parseQuickEntry("Food & Dining 640", categories, fixedNow)).toEqual({
       type: "expense",
@@ -104,6 +111,7 @@ describe("parseQuickEntry", () => {
       note: "Food & Dining",
       categoryId: "cat-food-dining",
       categoryName: "Food & Dining",
+      categoryReason: "exact",
     });
     expect(parseQuickEntry("team food 450", categories, fixedNow)).toEqual({
       type: "expense",
@@ -111,6 +119,15 @@ describe("parseQuickEntry", () => {
       note: "team food",
       categoryId: "cat-food",
       categoryName: "Food",
+      categoryReason: "exact",
+    });
+    expect(parseQuickEntry("250 swiggy", categories, fixedNow)).toEqual({
+      type: "expense",
+      amount: "250",
+      note: "swiggy",
+      categoryId: "cat-food-dining",
+      categoryName: "Food & Dining",
+      categoryReason: "keyword",
     });
   });
 
@@ -121,6 +138,9 @@ describe("parseQuickEntry", () => {
       note: "dinner",
       date: "2026-12-22",
       isYesterday: true,
+      categoryId: "cat-food-dining",
+      categoryName: "Food & Dining",
+      categoryReason: "keyword",
     });
     expect(parseQuickEntry("yesterday 120 auto", categories, fixedNow)).toEqual({
       type: "expense",
@@ -134,6 +154,9 @@ describe("parseQuickEntry", () => {
       amount: "90",
       note: "chai",
       date: "2026-12-23",
+      categoryId: "cat-food-dining",
+      categoryName: "Food & Dining",
+      categoryReason: "keyword",
     });
   });
 

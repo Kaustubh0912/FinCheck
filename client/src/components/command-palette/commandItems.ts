@@ -4,6 +4,11 @@ import { formatMoney } from "../../lib/format";
 import { getPresetRange } from "../../lib/transaction-filters";
 import type { Account, Category, TxnType } from "../../lib/types";
 import type { Theme } from "../../lib/theme";
+import {
+  suggestCategory,
+  type CategoryHistoryIndex,
+  type CategoryMatchReason,
+} from "./smartCategorize";
 
 export type CommandGroup =
   | "Quick Entry"
@@ -39,6 +44,7 @@ export interface QuickEntryDraft extends TransactionFormDraft {
   date?: string;
   categoryId?: string;
   categoryName?: string;
+  categoryReason?: CategoryMatchReason;
   isYesterday?: boolean;
 }
 
@@ -84,36 +90,12 @@ export function dayRangeIso(offsetDays = 0, base = new Date()): { from: string; 
   return { from: from.toISOString(), to: to.toISOString() };
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function normalizeAmount(raw: string): string | null {
   const cleaned = raw.replace(/,/g, "");
   if (!/^\d+(?:\.\d{1,2})?$/.test(cleaned)) return null;
   const num = Number(cleaned);
   if (!Number.isFinite(num) || num <= 0) return null;
   return cleaned;
-}
-
-function matchCategory(
-  note: string,
-  kind: "expense" | "income",
-  categories: Category[]
-): Category | undefined {
-  const trimmed = note.trim();
-  if (!trimmed) return undefined;
-
-  const candidates = categories
-    .filter((c) => c.kind === kind && c.name.trim().length > 0)
-    .sort((a, b) => b.name.trim().length - a.name.trim().length);
-
-  for (const cat of candidates) {
-    const escaped = escapeRegExp(cat.name.trim());
-    const pattern = new RegExp(`(?:^|\\s)${escaped}(?=\\s|$|[.,!?;:])`, "i");
-    if (pattern.test(trimmed)) return cat;
-  }
-  return undefined;
 }
 
 const AMOUNT_PREFIX_RE = /^([+-])?(?:(?:₹|rs\.?|inr)\s*)?(\d+(?:,\d+)*(?:\.\d{1,2})?)(?:\s+(.*))?$/i;
@@ -128,7 +110,8 @@ const ALT_SHORTCUT_QUERY_RE = /^alt\s+\d+$/i;
 export function parseQuickEntry(
   raw: string,
   categories: Category[],
-  base = new Date()
+  base = new Date(),
+  categoryHistory?: CategoryHistoryIndex
 ): QuickEntryDraft | null {
   let text = raw.trim().replace(/\s+/g, " ");
   if (!text || ALT_SHORTCUT_QUERY_RE.test(text)) return null;
@@ -185,14 +168,20 @@ export function parseQuickEntry(
 
   // Avoid stealing plain decimal leftovers like "250.123" that failed suffix/prefix normalization.
   const type: "expense" | "income" = sign === "+" ? "income" : "expense";
-  const matchedCat = matchCategory(note, type, categories);
+  const suggestion = suggestCategory(note, type, categories, categoryHistory);
 
   return {
     type,
     amount,
     note,
     ...(explicitDate ? { date: explicitDate } : {}),
-    ...(matchedCat ? { categoryId: matchedCat.id, categoryName: matchedCat.name } : {}),
+    ...(suggestion
+      ? {
+          categoryId: suggestion.category.id,
+          categoryName: suggestion.category.name,
+          categoryReason: suggestion.reason,
+        }
+      : {}),
     ...(isYesterday ? { isYesterday: true } : {}),
   };
 }
@@ -248,6 +237,7 @@ export interface BuildCommandOptions {
   query: string;
   accounts: Account[];
   categories: Category[];
+  categoryHistory?: CategoryHistoryIndex;
   theme: Theme;
   navigate: (to: string, state?: { focusSearch?: boolean }) => void;
   openAdd: (draft?: TransactionFormDraft) => void;
@@ -260,6 +250,7 @@ export function buildCommandSections({
   query,
   accounts,
   categories,
+  categoryHistory,
   theme,
   navigate,
   openAdd,
@@ -497,13 +488,21 @@ export function buildCommandSections({
   const pinnedBottom: CommandItem[] = [];
 
   if (hasQuery) {
-    const draft = parseQuickEntry(trimmed, categories, now);
+    const draft = parseQuickEntry(trimmed, categories, now, categoryHistory);
     if (draft) {
       const amountMinor = Math.round(Number(draft.amount) * 100);
       const formatted = formatMoney(amountMinor);
       const parts: string[] = [];
       if (draft.note) parts.push(draft.note);
-      if (draft.categoryName) parts.push(draft.categoryName);
+      if (draft.categoryName) {
+        const suffix =
+          draft.categoryReason === "history"
+            ? " (from history)"
+            : draft.categoryReason === "keyword"
+            ? " (suggested)"
+            : "";
+        parts.push(`${draft.categoryName}${suffix}`);
+      }
       if (draft.isYesterday) parts.push("Yesterday");
       pinnedTop.push({
         id: "quick-entry-draft",

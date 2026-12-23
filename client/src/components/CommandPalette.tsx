@@ -9,7 +9,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAccounts, useCategories } from "../api/hooks";
+import { useAccounts, useCategories, useTransactions } from "../api/hooks";
 import { Icon } from "../lib/icons";
 import { useTheme } from "../lib/theme";
 import {
@@ -17,6 +17,7 @@ import {
   primaryModShortcut,
   type TransactionFormDraft,
 } from "./command-palette/commandItems";
+import { buildCategoryHistory } from "./command-palette/smartCategorize";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -78,6 +79,12 @@ export function CommandPalette({
   const [theme, setTheme] = useTheme();
   const { data: accounts = [] } = useAccounts();
   const { data: categories = [] } = useCategories();
+  const { data: recentTransactions = [] } = useTransactions({ limit: 200 }, open);
+
+  const categoryHistory = useMemo(
+    () => buildCategoryHistory(recentTransactions),
+    [recentTransactions]
+  );
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -98,13 +105,14 @@ export function CommandPalette({
         query,
         accounts,
         categories,
+        categoryHistory,
         theme,
         navigate: (to, state) => navigate(to, state ? { state } : undefined),
         openAdd: onOpenAdd,
         toggleTheme: () => setTheme(theme === "dark" ? "light" : "dark"),
         openShortcuts: onToggleShortcuts,
       }),
-    [query, accounts, categories, theme, navigate, onOpenAdd, setTheme, onToggleShortcuts]
+    [query, accounts, categories, categoryHistory, theme, navigate, onOpenAdd, setTheme, onToggleShortcuts]
   );
 
   const flatItems = useMemo(

@@ -39,6 +39,24 @@ vi.mock("../api/hooks", () => ({
   useCategories: () => ({
     data: [{ id: "cat-1", name: "Food", kind: "expense", color: "orange", icon: "utensils" }],
   }),
+  useTransactions: () => ({
+    data: [
+      {
+        id: "txn-prev",
+        type: "expense",
+        amount: 12_000,
+        date: "2026-12-20T10:00:00Z",
+        note: "Corner Bakery",
+        fromAccountId: "acc-1",
+        toAccountId: null,
+        categoryId: "cat-1",
+        fromAccount: null,
+        toAccount: null,
+        category: null,
+        createdAt: "",
+      },
+    ],
+  }),
 }));
 
 describe("CommandPalette", () => {
@@ -152,6 +170,35 @@ describe("CommandPalette", () => {
       type: "expense",
       amount: "350",
       note: "food",
+      categoryId: "cat-1",
+    });
+  });
+
+  it("shows transparent history and keyword category suggestions while typing", () => {
+    const onOpenAdd = vi.fn();
+    render(
+      <MemoryRouter>
+        <CommandPalette
+          open
+          onClose={vi.fn()}
+          onOpenAdd={onOpenAdd}
+          onToggleShortcuts={vi.fn()}
+        />
+      </MemoryRouter>
+    );
+
+    const input = screen.getByRole("combobox");
+    fireEvent.change(input, { target: { value: "250 swiggy" } });
+    expect(screen.getByText(/Food \(suggested\)/)).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "120 corner bakery" } });
+    expect(screen.getByText(/Food \(from history\)/)).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(onOpenAdd).toHaveBeenCalledWith({
+      type: "expense",
+      amount: "120",
+      note: "corner bakery",
       categoryId: "cat-1",
     });
   });
