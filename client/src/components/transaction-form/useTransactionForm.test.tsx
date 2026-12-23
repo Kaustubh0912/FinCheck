@@ -103,6 +103,30 @@ describe("useTransactionForm", () => {
     expect(result.current.savedMessage).toBe("Transaction added");
   });
 
+  it("hydrates optional initialValues for command palette quick entry", () => {
+    const { result } = renderHook(() =>
+      useTransactionForm({
+        open: true,
+        onClose: vi.fn(),
+        initialValues: {
+          type: "expense",
+          amount: "350",
+          note: "lunch",
+          categoryId: "food",
+          fromAccountId: "cash",
+          date: "2026-12-22",
+        },
+      })
+    );
+
+    expect(result.current.type).toBe("expense");
+    expect(result.current.amount).toBe("350");
+    expect(result.current.note).toBe("lunch");
+    expect(result.current.categoryId).toBe("food");
+    expect(result.current.fromAccountId).toBe("cash");
+    expect(result.current.date).toBe("2026-12-22");
+  });
+
   it("requires the recipient for income and reports request errors", () => {
     const { result } = renderHook(() => useTransactionForm({ open: true, onClose: vi.fn() }));
     act(() => {

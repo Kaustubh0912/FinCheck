@@ -4,6 +4,8 @@ import { useAuth } from "../auth/AuthContext";
 import { PillNav } from "./PillNav";
 import { SideNav } from "./SideNav";
 import { AddTransactionSheet } from "./AddTransactionSheet";
+import { CommandPalette } from "./CommandPalette";
+import type { TransactionFormDraft } from "./command-palette/commandItems";
 import { useKeyboardNav } from "../lib/useKeyboardNav";
 import { ShortcutCard } from "./ShortcutCard";
 import { Icon } from "../lib/icons";
@@ -11,15 +13,28 @@ import { Icon } from "../lib/icons";
 export function Layout({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [addOpen, setAddOpen] = useState(false);
+  const [addDraft, setAddDraft] = useState<TransactionFormDraft | undefined>();
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const openAdd = useCallback(() => setAddOpen(true), []);
+  const openAdd = useCallback((draft?: TransactionFormDraft) => {
+    setAddDraft(draft);
+    setAddOpen(true);
+  }, []);
+  const closeAdd = useCallback(() => {
+    setAddOpen(false);
+    setAddDraft(undefined);
+  }, []);
   const toggleShortcuts = useCallback(() => setShortcutsOpen((prev) => !prev), []);
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const togglePalette = useCallback(() => setPaletteOpen((prev) => !prev), []);
   const initial = (user?.name ?? user?.email ?? "S").trim().charAt(0).toUpperCase();
 
   useKeyboardNav({
     onAddTransaction: openAdd,
     onToggleShortcuts: toggleShortcuts,
+    onToggleCommandPalette: togglePalette,
   });
 
   return (
@@ -43,12 +58,18 @@ export function Layout({ children }: { children: ReactNode }) {
         </NavLink>
       </header>
 
-      <SideNav onAdd={openAdd} />
+      <SideNav onAdd={() => openAdd()} onOpenPalette={openPalette} />
       <main id="main-content" tabIndex={-1} className="app-content">
         {children}
       </main>
-      <PillNav onAdd={openAdd} />
-      <AddTransactionSheet open={addOpen} onClose={() => setAddOpen(false)} />
+      <PillNav onAdd={() => openAdd()} />
+      <AddTransactionSheet open={addOpen} initialValues={addDraft} onClose={closeAdd} />
+      <CommandPalette
+        open={paletteOpen}
+        onClose={closePalette}
+        onOpenAdd={openAdd}
+        onToggleShortcuts={toggleShortcuts}
+      />
       <ShortcutCard open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <button
         type="button"

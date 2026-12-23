@@ -1,11 +1,13 @@
 import { Sheet } from "./Sheet";
+import { primaryModLabel } from "./command-palette/commandItems";
 
 interface ShortcutCardProps {
   open: boolean;
   onClose: () => void;
 }
 
-const SHORTCUTS = [
+const getShortcuts = () => [
+  { key: `${primaryModLabel()} + K`, desc: "Command palette" },
   { key: "Alt + 1", desc: "Home" },
   { key: "Alt + 2", desc: "Budget" },
   { key: "Alt + 3", desc: "Activity" },
@@ -51,7 +53,7 @@ function ShortcutRows({ items }: { items: { key: string; desc: string }[] }) {
 export function ShortcutCard({ open, onClose }: ShortcutCardProps) {
   return (
     <Sheet open={open} onClose={onClose} title="Keyboard Shortcuts">
-      <ShortcutRows items={SHORTCUTS} />
+      <ShortcutRows items={getShortcuts()} />
       <h3 className="shortcut-card-subheader">Inside Add Transaction</h3>
       <ShortcutRows items={SHEET_SHORTCUTS} />
     </Sheet>

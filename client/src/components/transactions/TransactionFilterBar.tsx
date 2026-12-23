@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "../../lib/icons";
 import type { DatePreset } from "../../lib/transaction-filters";
 import type { Account, Category, TxnType } from "../../lib/types";
@@ -75,6 +76,8 @@ export function TransactionFilterBar({
   onResetFilters,
 }: TransactionFilterBarProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleOpenSearch = () => {
@@ -84,6 +87,14 @@ export function TransactionFilterBar({
     window.addEventListener("fincheck:open-search", handleOpenSearch);
     return () => window.removeEventListener("fincheck:open-search", handleOpenSearch);
   }, []);
+
+  useEffect(() => {
+    const state = location.state as { focusSearch?: boolean } | null;
+    if (!state?.focusSearch) return;
+    searchInputRef.current?.focus();
+    searchInputRef.current?.select();
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [location.pathname, location.search, location.state, navigate]);
 
   return (
     <>

@@ -1,9 +1,10 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Sheet } from "./Sheet";
 import { SmartDateInput } from "./SmartDateInput";
 import { Icon } from "../lib/icons";
 import { useTransactionForm } from "./transaction-form/useTransactionForm";
 import { AccountPicker } from "./transaction-form/AccountPicker";
+import type { TransactionFormDraft } from "./command-palette/commandItems";
 import { currencySymbol } from "../lib/format";
 import { resolveThemeColor } from "../lib/colors";
 import type { Transaction, TxnType } from "../lib/types";
@@ -13,6 +14,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   editing?: Transaction;
+  initialValues?: TransactionFormDraft;
 }
 
 const TYPES: { key: TxnType; label: string; icon: string }[] = [
@@ -21,8 +23,9 @@ const TYPES: { key: TxnType; label: string; icon: string }[] = [
   { key: "transfer", label: "Transfer", icon: "arrow-right-arrow-left" },
 ];
 
-export function AddTransactionSheet({ open, onClose, editing }: Props) {
+export function AddTransactionSheet({ open, onClose, editing, initialValues }: Props) {
   const formId = useId();
+  const amountInputRef = useRef<HTMLInputElement>(null);
   const symbol = currencySymbol();
   const {
     type,
@@ -52,8 +55,15 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
     missingHint,
     submit,
     remove,
-  } = useTransactionForm({ open, onClose, editing });
+  } = useTransactionForm({ open, onClose, editing, initialValues });
   const accentClass = `accent-${type}`;
+
+  // Move focus to the amount field every time the modal re-opens for new entry.
+  useEffect(() => {
+    if (!open || editing) return;
+    const frame = window.requestAnimationFrame(() => amountInputRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, editing]);
 
   return (
     <>
@@ -100,6 +110,7 @@ export function AddTransactionSheet({ open, onClose, editing }: Props) {
           <div className="txn-amount-block">
             <span className="txn-amount-currency">{symbol}</span>
             <input
+              ref={amountInputRef}
               className="txn-amount-input"
               aria-label="Amount"
               type="text"

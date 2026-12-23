@@ -4,13 +4,34 @@ import { useNavigate } from "react-router-dom";
 interface KeyboardNavProps {
   onAddTransaction: () => void;
   onToggleShortcuts: () => void;
+  onToggleCommandPalette?: () => void;
 }
 
-export function useKeyboardNav({ onAddTransaction, onToggleShortcuts }: KeyboardNavProps) {
+export function useKeyboardNav({
+  onAddTransaction,
+  onToggleShortcuts,
+  onToggleCommandPalette,
+}: KeyboardNavProps) {
   const navigate = useNavigate();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Allow Ctrl+K / Cmd+K even from inputs, but don't stack over other open dialogs.
+      if (
+        onToggleCommandPalette &&
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "k"
+      ) {
+        const openDialog = document.querySelector("dialog[open]");
+        if (!openDialog || openDialog.classList.contains("cmd-palette")) {
+          e.preventDefault();
+          onToggleCommandPalette();
+        }
+        return;
+      }
+
       // Don't intercept if user is typing in an input, textarea, or select
       const activeEl = document.activeElement;
       if (
@@ -76,5 +97,5 @@ export function useKeyboardNav({ onAddTransaction, onToggleShortcuts }: Keyboard
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [navigate, onAddTransaction, onToggleShortcuts]);
+  }, [navigate, onAddTransaction, onToggleShortcuts, onToggleCommandPalette]);
 }
