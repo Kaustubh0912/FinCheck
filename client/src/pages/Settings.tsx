@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { useCategories } from "../api/hooks";
 import { Icon } from "../lib/icons";
 import { useTheme } from "../lib/theme";
@@ -11,9 +13,17 @@ import { InstallSection } from "../components/settings/InstallSection";
 import { useSettingsActions } from "../components/settings/useSettingsActions";
 
 export function Settings() {
+  const { hash } = useLocation();
   const { data: categories = [] } = useCategories();
   const [theme, setTheme] = useTheme();
   const { canInstall, install, installed, isIOS, isAndroid } = useInstallPrompt();
+
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    target?.scrollIntoView?.({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  }, [hash]);
 
   const {
     user,

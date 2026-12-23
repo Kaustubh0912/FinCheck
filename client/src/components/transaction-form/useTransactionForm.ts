@@ -9,10 +9,13 @@ import { errMessage } from "../../api/client";
 import { useDelayedPending } from "../../lib/useDelayedPending";
 import type { Transaction, TxnType } from "../../lib/types";
 
+import type { TransactionFormDraft } from "../command-palette/commandItems";
+
 interface Options {
   open: boolean;
   onClose: () => void;
   editing?: Transaction;
+  initialValues?: TransactionFormDraft;
 }
 
 function todayInput(value?: string) {
@@ -27,7 +30,7 @@ function sanitizeDecimalInput(value: string) {
   return parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : normalized;
 }
 
-export function useTransactionForm({ open, onClose, editing }: Options) {
+export function useTransactionForm({ open, onClose, editing, initialValues }: Options) {
   const { data: accounts = [] } = useAccounts();
   const { data: categories = [] } = useCategories();
   const saveTxn = useSaveTransaction();
@@ -89,13 +92,18 @@ export function useTransactionForm({ open, onClose, editing }: Options) {
       setNote(editing.note);
       setExcludeFromBudget(editing.excludeFromBudget ?? false);
     } else {
-      setType("expense");
-      setAmount("");
-      setFromAccountId(liveAccounts[0]?.id ?? "");
-      setToAccountId(liveAccounts[1]?.id ?? "");
-      setCategoryId("");
-      setDate(todayInput());
-      setNote("");
+      const nextType = initialValues?.type ?? "expense";
+      const nextFrom = initialValues?.fromAccountId ?? liveAccounts[0]?.id ?? "";
+      const fallbackTo =
+        liveAccounts.find((account) => account.id !== nextFrom)?.id ?? liveAccounts[1]?.id ?? "";
+      const nextTo = initialValues?.toAccountId ?? (nextType === "transfer" ? fallbackTo : liveAccounts[1]?.id ?? liveAccounts[0]?.id ?? "");
+      setType(nextType);
+      setAmount(initialValues?.amount ? sanitizeDecimalInput(initialValues.amount) : "");
+      setFromAccountId(nextFrom);
+      setToAccountId(nextTo);
+      setCategoryId(initialValues?.categoryId ?? "");
+      setDate(initialValues?.date ?? todayInput());
+      setNote(initialValues?.note ?? "");
       setExcludeFromBudget(false);
     }
     setError("");
